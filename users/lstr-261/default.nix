@@ -9,6 +9,8 @@
       "input"
       "video"
       "audio"
+      "storage"
+      "i2c"
     ];
     shell = pkgs.fish;
   };

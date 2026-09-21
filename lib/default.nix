@@ -43,6 +43,7 @@ in
             });
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "hmbk";
             home-manager.extraSpecialArgs = {
               inherit inputs;
             }

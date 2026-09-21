@@ -7,8 +7,9 @@
       email = "lstr-261@proton.me";
     };
   };
+  programs.helix.enable = true;
+  programs.prismlauncher.enable = true;
   home.packages = with pkgs; [
-    prismlauncher
     musescore
   ];
 }
