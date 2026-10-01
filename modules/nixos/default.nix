@@ -6,7 +6,6 @@
 {
   imports = [
     ./btrfs.nix
-    # ./bluetooth.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
