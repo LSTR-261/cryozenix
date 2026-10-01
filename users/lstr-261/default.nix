@@ -7,6 +7,7 @@
       "wheel"
       "networkmanager"
       "input"
+      "uinput"
       "video"
       "audio"
       "storage"

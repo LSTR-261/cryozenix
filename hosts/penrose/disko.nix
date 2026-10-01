@@ -1,10 +1,9 @@
-{ deviceDisk, ... }:
 {
   disko.devices = {
     disk = {
       main = {
         type = "disk";
-        device = "/dev/${deviceDisk}";
+        device = "/dev/disk/by-id/WD_BLACK_SN770_1TB_23181S401094";
         content = {
           type = "gpt";
           partitions = {

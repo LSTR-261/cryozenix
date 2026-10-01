@@ -9,6 +9,7 @@
   imports = [
     inputs.zen-browser.homeModules.default
   ];
+  stylix.targets.zen-browser.profileNames = [ "default" ]; # or your zen profile name
   programs.zen-browser = {
     enable = true;
     profiles.default.extensions.force = true;
@@ -26,6 +27,23 @@
         Cryptomining = true;
         Fingerprinting = true;
       };
+    };
+  };
+  programs.antigravity-cli.enable = true;
+  programs.zed-editor = {
+    enable = true;
+    extensions = [
+      "nix"
+      "toml"
+      "json"
+    ];
+    extraPackages = with pkgs; [
+      nixd
+      nil
+      nixfmt
+    ];
+    userSettings = {
+      helix_mode = true;
     };
   };
   programs.vesktop = {
@@ -47,7 +65,7 @@
     # Language servers, formatters, and tools to install alongside Helix
     extraPackages = with pkgs; [
       nixd # Nix LSP
-      nixfmt-rfc-style # Nix formatter
+      nixfmt # Nix formatter
       statix # Nix linter & anti-pattern checker
       deadnix # Find dead Nix code
       glow # Terminal markdown renderer for popups
@@ -135,7 +153,7 @@
           name = "nix";
           auto-format = true;
           formatter = {
-            command = lib.getExe pkgs.nixfmt-rfc-style;
+            command = lib.getExe pkgs.nixfmt;
           };
           language-servers = [
             "nixd"
@@ -153,7 +171,7 @@
               expr = "import <nixpkgs> { }";
             };
             formatting = {
-              command = [ "${lib.getExe pkgs.nixfmt-rfc-style}" ];
+              command = [ "${lib.getExe pkgs.nixfmt}" ];
             };
             options = {
               # Gives autocomplete for NixOS options
