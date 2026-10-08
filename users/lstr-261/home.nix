@@ -7,9 +7,24 @@
       email = "lstr-261@proton.me";
     };
   };
+  programs.fish = {
+    enable = true;
+    interactiveShellInit = ''
+      set fish_greeting # Disable greeting
+    '';
+    shellAbbrs = {
+      rb = "nh os switch ~/.config/nixos-config";
+      c = "cd ~/.config/nixos-config && hx .";
+      nfu = "nix flake update";
+      nfc = "nix flake check";
+      s = "agenix -e";
+      u = "nix flake update nixpkgs home-manager stylix";
+      d = "sudo xh --pretty all -d";
+      pc = "podman compose";
+    };
+  };
   programs.helix.enable = true;
-  programs.prismlauncher.enable = true;
-  home.packages = with pkgs; [
-    musescore
-  ];
+  programs.starship.enable = true;
+  stylix.targets.starship.enable = false;
+  programs.lazygit.enable = true;
 }

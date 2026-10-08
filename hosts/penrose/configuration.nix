@@ -82,6 +82,17 @@
   programs.steam.enable = true;
   programs.gamemode.enable = true;
   programs.noctalia.enable = true;
+  nixpkgs.overlays = [
+    (final: prev: {
+      krita =
+        (import prev.path {
+          inherit (prev) system;
+          config = prev.config // {
+            cudaSupport = false;
+          };
+        }).krita;
+    })
+  ];
   environment.systemPackages = with pkgs; [
     xwayland-satellite
     warehouse

@@ -9,6 +9,9 @@
   imports = [
     inputs.zen-browser.homeModules.default
   ];
+  home.packages = with pkgs; [
+    musescore
+  ];
   programs.brave-origin.enable = true;
   stylix.targets.zen-browser.profileNames = [ "default" ]; # or your zen profile name
   programs.zen-browser = {
@@ -51,6 +54,7 @@
     enable = true;
     vencord.useSystem = true;
   };
+  programs.prismlauncher.enable = true;
   programs.spotify-player.enable = true;
   programs.alacritty.enable = true;
   programs.alacritty = {
