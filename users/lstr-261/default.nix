@@ -12,6 +12,10 @@
       "audio"
       "storage"
       "i2c"
+
+      "dialout"
+      "uucp"
+      "plugdev"
     ];
     shell = pkgs.fish;
   };

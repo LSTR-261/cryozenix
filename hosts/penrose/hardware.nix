@@ -24,15 +24,9 @@
     "i2c-dev"
     "ddcci_backlight"
   ];
+  boot.blacklistedKernelModules = [ "amdgpu" ];
 
   boot.extraModulePackages = [ config.boot.kernelPackages.ddcci-driver ];
-  fileSystems."/home/lstr-261/Storage" = {
-    device = "/dev/disk/by-uuid/26d4d94b-3521-498b-bffd-e03805beace9";
-    fsType = "ext4";
-    options = [
-      "noauto"
-    ];
-  };
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     modesetting.enable = true;
@@ -60,6 +54,15 @@
   hardware.i2c.enable = true;
   services.lact.enable = true;
   hardware.uinput.enable = true;
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+    settings = {
+      General.Experimental = true;
+      General.FastConnectable = true;
+      Policy.AutoEnable = true;
+    };
+  };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

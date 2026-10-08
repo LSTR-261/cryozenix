@@ -9,8 +9,6 @@
   imports = [
     ./hardware.nix
     ./disko.nix
-    inputs.mango.nixosModules.mango
-    inputs.noctalia-greeter.nixosModules.default
   ];
   stylix.enable = true;
   stylix = {
@@ -39,22 +37,20 @@
     };
   };
   programs.nh.enable = true;
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    settings = {
+      cursor.size = 24;
+      keyboard.layout = "eu";
+    };
+  };
   programs.niri.enable = true;
   programs.xwayland.enable = true;
-  programs.noctalia-greeter = {
-    enable = true;
-    settings.keyboard.layout = "eu";
-  };
-  nix.settings = {
-    extra-substituters = [ "https://noctalia.cachix.org" ];
-    extra-trusted-public-keys = [
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-    ];
-  };
   services.openssh.enable = true;
   services.flatpak.enable = true;
   services.gvfs.enable = true;
   services.udisks2.enable = true;
+  # services.comfyui.enable = true;
   services.avahi = {
     enable = true;
     nssmdns4 = true;
@@ -74,10 +70,19 @@
     enable = true;
     openFirewall = true;
   };
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+  services.udev.packages = with pkgs; [
+    platformio-core.udev
+    openocd
+  ];
+  programs.nix-ld.enable = true;
   programs.steam.enable = true;
   programs.gamemode.enable = true;
+  programs.noctalia.enable = true;
   environment.systemPackages = with pkgs; [
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     xwayland-satellite
     warehouse
     krita
@@ -97,8 +102,16 @@
     wineWow64Packages.stable
     winetricks
     cabextract
-    prismlauncher
+    platformio
+    clang-tools
+    solaar
+    piper
+    libratbag
   ];
+
+  hardware.logitech.wireless.enable = true;
+  services.ratbagd.enable = true;
+  programs.solaar.enable = true;
 
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
