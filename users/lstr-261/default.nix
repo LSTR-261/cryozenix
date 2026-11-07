@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   users.users.lstr-261 = {
     isNormalUser = true;
     description = "Philipp";
@@ -14,6 +14,9 @@
       "dialout"
       "uucp"
       "plugdev"
+      "podman"
+      "libvirtd"
+      "kvm"
       "media"
     ];
     openssh.authorizedKeys.keys = [

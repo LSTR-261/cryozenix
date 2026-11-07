@@ -28,7 +28,6 @@
     "d /srv/data/immich 0750 immich immich -"
     "d /srv/data/papra 0750 papra papra -"
     "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
-    "d /srv/data/jupyter 0750 jupyter jupyter -"
   ];
   services.caddy = {
     enable = true;
@@ -68,8 +67,8 @@
         reverse_proxy 127.0.0.1:2598
       }
 
-      @papra host papra.lstr-261.eu
-      handle @papra {
+      @docs host docs.lstr-261.eu
+      handle @docs {
         reverse_proxy 127.0.0.1:1221
       }
 
@@ -90,7 +89,7 @@
 
       @openhab host openhab.lstr-261.eu
       handle @openhab {
-        reverse_proxy 10.200.4.25:8080
+        reverse_proxy 10.200.4.25:8443
       }
     '';
   };
@@ -107,6 +106,7 @@
     enable = true;
     host = "127.0.0.1";
     port = 2283;
+    user = "immich";
     mediaLocation = "/srv/data/immich";
   };
   services.audiobookshelf = {
@@ -171,17 +171,38 @@
       };
     };
   };
-  # users.users.jupyter = {
-  #   isNormalUser = true;
-  #   home = "/srv/data/jupyter";
-  # };
   services.jupyter = {
     enable = true;
     ip = "127.0.0.1";
     port = 8888;
-    user = "jupyter";
-    notebookDir = "/srv/data/jupyter";
-    # Generate with: nix-shell -p python3Packages.jupyter-server --run "jupyter server password"
+    user = "lstr-261";
+    group = "users";
+    notebookDir = "/srv/data/workspace";
     password = "argon2:$argon2id$v=19$m=10240,t=10,p=8$1AuR/S4AiTFBfv2gA2e1EA$H1porwi8wNooRz+UsDpxA8Iknfcov/+F0LGXW0P/hR8";
+    kernels.python3 =
+      let
+        env = (
+          pkgs.python3.withPackages (
+            pythonPackages: with pythonPackages; [
+              ipykernel
+              numpy
+              scipy
+              pandas
+              matplotlib
+            ]
+          )
+        );
+      in
+      {
+        displayName = "Python 3 (Study)";
+        argv = [
+          "${env.interpreter}"
+          "-m"
+          "ipykernel_launcher"
+          "-f"
+          "{connection_file}"
+        ];
+        language = "python";
+      };
   };
 }

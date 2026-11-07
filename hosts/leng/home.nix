@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, config, ... }: {
   home.packages = with pkgs; [
     typst
     tinymist
@@ -8,6 +8,14 @@
     nixfmt
   ];
   home.stateVersion = "26.05";
+  home.file = {
+    "Music".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/music";
+    "Downloads".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/downloads";
+    "Documents".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/documents";
+    "Shared".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/shared";
+    "Audiobooks".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/audiobooks";
+    "Workspace".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/workspace";
+  };
   programs.helix = {
     enable = true;
     defaultEditor = true;

@@ -3,7 +3,8 @@
   inputs,
   config,
   ...
-}: {
+}:
+{
   imports = [
     ./disko.nix
     ./hardware.nix
@@ -14,9 +15,15 @@
   fileSystems."/srv/data" = {
     device = "/dev/disk/by-id/nvme-WUS4BB096D7P3E3_A08E4F0F_1-part1";
     fsType = "ext4";
-    options = ["nofail" "defaults"];
+    options = [
+      "nofail"
+      "defaults"
+    ];
   };
-  boot.supportedFilesystems = ["exfat" "ntfs"];
+  boot.supportedFilesystems = [
+    "exfat"
+    "ntfs"
+  ];
   services.udisks2.enable = true;
   stylix.enable = true;
   stylix = {
@@ -38,16 +45,47 @@
   };
   networking.firewall = {
     enable = true;
-    trustedInterfaces = ["wt0"];
-    allowedTCPPorts = [22];
-    allowedUDPPorts = [9 51820];
+    trustedInterfaces = [ "wt0" ];
+    allowedTCPPorts = [ 22 ];
+    allowedUDPPorts = [
+      9
+      51820
+    ];
   };
 
   programs.nix-ld.enable = true;
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu = {
+      package = pkgs.qemu_kvm;
+      runAsRoot = true;
+      swtpm.enable = true; # Required by Windows 11
+      ovmf = {
+        enable = true;
+        packages = [
+          (pkgs.OVMF.override {
+            secureBoot = true;
+            tpmSupport = true;
+          }).fd
+        ];
+      };
+    };
+  };
+  systemd.tmpfiles.rules = [
+    "d /srv/data/vms 0750 libvirtd libvirtd - +C"
+  ];
+  users.users.lstr-261.autoSubUidGidRange = true;
+  users.users.lstr-261.linger = true;
 
   environment.systemPackages = with pkgs; [
     btop-cuda
-    inputs.agenix.packages.${system}.default
+    podman-compose
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
