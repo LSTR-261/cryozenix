@@ -2,12 +2,13 @@
   pkgs,
   config,
   ...
-}: {
-  users.groups.media = {};
+}:
+{
+  users.groups.media = { };
   users.users = {
-    navidrome.extraGroups = ["media"];
-    audiobookshelf.extraGroups = ["media"];
-    copyparty.extraGroups = ["media"];
+    navidrome.extraGroups = [ "media" ];
+    audiobookshelf.extraGroups = [ "media" ];
+    copyparty.extraGroups = [ "media" ];
     # aria2.extraGroups = ["media"];
   };
   systemd.tmpfiles.rules = [
@@ -32,7 +33,7 @@
   services.caddy = {
     enable = true;
     package = pkgs.caddy.withPlugins {
-      plugins = ["github.com/caddy-dns/porkbun@v0.3.1"];
+      plugins = [ "github.com/caddy-dns/porkbun@v0.3.1" ];
       hash = "sha256-3XnnBdOW8A+LmmcqR94v1ZkyMoMB3EfBWFv0uBzz4cA=";
     };
     globalConfig = ''
@@ -133,6 +134,7 @@
   };
   services.forgejo = {
     enable = true;
+    package = pkgs.forgejo;
     lfs.enable = true;
     lfs.contentDir = "/srv/data/forgejo-lfs";
     settings = {
@@ -153,18 +155,20 @@
       APP_BASE_URL = "https://papra.lstr-261.eu";
     };
   };
-  systemd.services.papra.serviceConfig.ReadWritePaths = ["/srv/data/papra"];
+  systemd.services.papra.serviceConfig.ReadWritePaths = [ "/srv/data/papra" ];
   services.copyparty = {
     enable = true;
     settings = {
       i = "127.0.0.1";
-      p = [3923];
+      p = [ 3923 ];
       # hist = "/var/cache/copyparty";
     };
     accounts.lstr-261.passwordFile = config.age.secrets.copyparty-pwd.path;
     volumes."/shared" = {
       path = "/srv/data/shared";
-      access = {A = ["lstr-261"];};
+      access = {
+        A = [ "lstr-261" ];
+      };
     };
   };
   # users.users.jupyter = {
