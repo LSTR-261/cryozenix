@@ -1,34 +1,38 @@
-{ pkgs, config, ... }: {
+{
+  pkgs,
+  config,
+  ...
+}: {
   users.groups.media = {};
   users.users = {
     navidrome.extraGroups = ["media"];
     audiobookshelf.extraGroups = ["media"];
     copyparty.extraGroups = ["media"];
-    aria2.extraGroups = ["media"];
+    # aria2.extraGroups = ["media"];
   };
   systemd.tmpfiles.rules = [
-      "d /srv/data 0755 root root -"
-      # Shared user + service folders (2775 = rwxrwsr-x)
-      "d /srv/data/music 2775 lstr-261 media -"
-      "d /srv/data/downloads 2775 lstr-261 media -"
-      "d /srv/data/shared 2775 lstr-261 media -"
-      "d /srv/data/audiobooks 2775 lstr-261 media -"
-      "d /srv/data/podcasts 2775 lstr-261 media -"
+    "d /srv/data 0755 root root -"
+    # Shared user + service folders (2775 = rwxrwsr-x)
+    "d /srv/data/music 2775 lstr-261 media -"
+    "d /srv/data/downloads 2775 lstr-261 media -"
+    "d /srv/data/shared 2775 lstr-261 media -"
+    "d /srv/data/audiobooks 2775 lstr-261 media -"
+    "d /srv/data/podcasts 2775 lstr-261 media -"
 
-      # Personal study & documents folders on NVMe
-      "d /srv/data/documents 0750 lstr-261 users -"
-      "d /srv/data/workspace 0750 lstr-261 users -"
+    # Personal study & documents folders on NVMe
+    "d /srv/data/documents 0750 lstr-261 users -"
+    "d /srv/data/workspace 0750 lstr-261 users -"
 
-      # Strict single-service folders (keep isolated)
-      "d /srv/data/immich 0750 immich immich -"
-      "d /srv/data/papra 0750 papra papra -"
-      "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
-      "d /srv/data/jupyter 0750 jupyter jupyter -"
-    ];
+    # Strict single-service folders (keep isolated)
+    "d /srv/data/immich 0750 immich immich -"
+    "d /srv/data/papra 0750 papra papra -"
+    "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
+    "d /srv/data/jupyter 0750 jupyter jupyter -"
+  ];
   services.caddy = {
     enable = true;
     package = pkgs.caddy.withPlugins {
-      plugins = [ "github.com/caddy-dns/porkbun@v0.3.1" ];
+      plugins = ["github.com/caddy-dns/porkbun@v0.3.1"];
       hash = "sha256-ayBJpLRQtQ7YmTLhMM63ECmvPcQwOPWe6VSCCotPbnA=";
     };
     globalConfig = ''
@@ -60,7 +64,7 @@
 
       @git host git.lstr-261.eu
       handle @git {
-        reverse_proxy 127.0.0.1:3000
+        reverse_proxy 127.0.0.1:2598
       }
 
       @papra host papra.lstr-261.eu
@@ -90,11 +94,84 @@
     '';
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
+  age.secrets = {
+    porkbun-env.file = ../secrets/porkbun-env.age;
+  };
+  services.immich = {
+    enable = true;
+    host = "127.0.0.1";
+    port = 2283;
+    mediaLocation = "/srv/data/immich";
+  };
+  services.audiobookshelf = {
+    enable = true;
+    host = "127.0.0.1";
+    port = 8000;
+  };
   services.navidrome = {
     enable = true;
     settings = {
       Address = "127.0.0.1";
       Port = 4533;
+      MusicFolder = "/srv/data/music";
     };
+  };
+  services.vaultwarden = {
+    enable = true;
+    config = {
+      DOMAIN = "https://vault.lstr-261.eu";
+      ROCKET_ADDRESS = "127.0.0.1";
+      ROCKET_PORT = 8222;
+      SIGNUPS_ALLOWED = true;
+      ROCKET_LOG = "critical";
+    };
+  };
+  services.forgejo = {
+    enable = true;
+    lfs.enable = true;
+    lfs.contentDir = "/srv/data/forgejo-lfs";
+    settings = {
+      server = {
+        HTTP_ADDR = "127.0.0.1";
+        HTTP_PORT = 2598;
+        DOMAIN = "git.lstr-261.eu";
+        ROOT_URL = "https://git.lstr-261.eu/";
+      };
+    };
+  };
+  services.papra = {
+    enable = true;
+    environment = {
+      PORT = "1221";
+      HOST = "127.0.0.1";
+      STORAGE_LOCAL_ROOT_PATH = "/srv/data/papra";
+      APP_BASE_URL = "https://papra.lstr-261.eu";
+    };
+  };
+  systemd.services.papra.serviceConfig.ReadWritePaths = ["/srv/data/papra"];
+  services.copyparty = {
+    enable = true;
+    settings = {
+      i = "127.0.0.1";
+      p = [3923];
+      hist = "/var/cache/copyparty";
+    };
+    volumes."/files" = {
+      path = "/srv/data/shared";
+      access = {A = ["admin"];};
+    };
+  };
+  # users.users.jupyter = {
+  #   isNormalUser = true;
+  #   home = "/srv/data/jupyter";
+  # };
+  services.jupyter = {
+    enable = true;
+    ip = "127.0.0.1";
+    port = 8888;
+    user = "jupyter";
+    notebookDir = "/srv/data/jupyter";
+    # Generate with: nix-shell -p python3Packages.jupyter-server --run "jupyter server password"
+    password = "argon2:$argon2id$v=19$m=10240,t=10,p=8$1AuR/S4AiTFBfv2gA2e1EA$H1porwi8wNooRz+UsDpxA8Iknfcov/+F0LGXW0P/hR8";
   };
 }

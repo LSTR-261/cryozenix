@@ -1,4 +1,9 @@
-{pkgs, inputs, config, ...}:{
+{
+  pkgs,
+  inputs,
+  config,
+  ...
+}: {
   imports = [
     ./disko.nix
     ./hardware.nix
@@ -8,7 +13,7 @@
   ];
   stylix.enable = true;
   stylix = {
-    # base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";
     polarity = "dark";
     fonts = {
       monospace.name = "Maple Mono NF";
@@ -19,10 +24,23 @@
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
+  networking.interfaces.enp4s0.wakeOnLan.enable = true;
+  boot.kernel.sysctl = {
+    "net.ipv4.ip_forward" = 1;
+    "net.ipv6.conf.all.forwarding" = 1;
+  };
+  networking.firewall = {
+    enable = true;
+    trustedInterfaces = ["wt0"];
+    allowedTCPPorts = [22];
+    allowedUDPPorts = [9 51820];
+  };
+
   programs.nix-ld.enable = true;
 
   environment.systemPackages = with pkgs; [
     btop-cuda
+    inputs.agenix.packages.${system}.default
   ];
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
