@@ -9,6 +9,7 @@
   imports = [
     ./hardware.nix
     ./disko.nix
+    ../../modules/nixos/btrfs.nix
     inputs.artcraft.nixosModules.default
   ];
   stylix.enable = true;
@@ -52,7 +53,6 @@
   services.flatpak.enable = true;
   services.gvfs.enable = true;
   services.udisks2.enable = true;
-  # services.comfyui.enable = true;
   services.avahi = {
     enable = true;
     nssmdns4 = true;
@@ -72,21 +72,10 @@
     enable = true;
     openFirewall = true;
   };
-  # services.syncthing = {
-  # enable = true;
-  # user = "lstr-261";
-  # dataDir = "/home/your-desktop-username";
-  # openDefaultPorts = true;
-  # };
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-  };
   services.udev.packages = with pkgs; [
     platformio-core.udev
     openocd
   ];
-  services.netbird.enable = true;
   programs.nix-ld.enable = true;
   programs.steam.enable = true;
   programs.gamemode.enable = true;

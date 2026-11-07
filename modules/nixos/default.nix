@@ -4,10 +4,6 @@
   ...
 }:
 {
-  imports = [
-    ./btrfs.nix
-  ];
-
   nixpkgs.config.allowUnfree = true;
   # nixpkgs.config.cudaSupport = true;
   nix.settings = {
@@ -19,10 +15,18 @@
     ];
   };
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    auto-optimise-store = true;
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader.limine = {
@@ -33,6 +37,7 @@
     networkmanager.enable = true;
     inherit hostName;
   };
+  services.netbird.enable = true;
   security = {
     polkit.enable = true;
     sudo.execWheelOnly = true;
