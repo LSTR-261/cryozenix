@@ -33,7 +33,7 @@
     enable = true;
     package = pkgs.caddy.withPlugins {
       plugins = ["github.com/caddy-dns/porkbun@v0.3.1"];
-      hash = "sha256-ayBJpLRQtQ7YmTLhMM63ECmvPcQwOPWe6VSCCotPbnA=";
+      hash = "sha256-3XnnBdOW8A+LmmcqR94v1ZkyMoMB3EfBWFv0uBzz4cA=";
     };
     globalConfig = ''
       acme_dns porkbun {
@@ -96,6 +96,11 @@
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
   age.secrets = {
     porkbun-env.file = ../secrets/porkbun-env.age;
+    copyparty-pwd = {
+      file = ../secrets/copyparty-pwd.age;
+      owner = "copyparty";
+      group = "copyparty";
+    };
   };
   services.immich = {
     enable = true;
@@ -142,7 +147,7 @@
   services.papra = {
     enable = true;
     environment = {
-      PORT = "1221";
+      PORT = 1221;
       HOST = "127.0.0.1";
       STORAGE_LOCAL_ROOT_PATH = "/srv/data/papra";
       APP_BASE_URL = "https://papra.lstr-261.eu";
@@ -154,11 +159,12 @@
     settings = {
       i = "127.0.0.1";
       p = [3923];
-      hist = "/var/cache/copyparty";
+      # hist = "/var/cache/copyparty";
     };
-    volumes."/files" = {
+    accounts.lstr-261.passwordFile = config.age.secrets.copyparty-pwd.path;
+    volumes."/shared" = {
       path = "/srv/data/shared";
-      access = {A = ["admin"];};
+      access = {A = ["lstr-261"];};
     };
   };
   # users.users.jupyter = {

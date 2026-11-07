@@ -11,6 +11,13 @@
     inputs.agenix.nixosModules.default
     inputs.copyparty.nixosModules.default
   ];
+  fileSystems."/srv/data" = {
+    device = "/dev/disk/by-id/nvme-WUS4BB096D7P3E3_A08E4F0F_1-part1";
+    fsType = "ext4";
+    options = ["nofail" "defaults"];
+  };
+  boot.supportedFilesystems = ["exfat" "ntfs"];
+  services.udisks2.enable = true;
   stylix.enable = true;
   stylix = {
     base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";

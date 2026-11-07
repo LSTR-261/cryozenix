@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   home.packages = with pkgs; [
     typst
     tinymist
@@ -29,6 +29,7 @@
               enabled = true;
               args = [
                 "--data-plane-host=127.0.0.1:23635"
+                "--control-plane-host=127.0.0.1:23636"
               ];
             };
             refresh = "onType";
@@ -39,14 +40,14 @@
       language = [
         {
           name = "typst";
-          language-servers = ["tinymist"];
+          language-servers = [ "tinymist" ];
           formatter.command = "${pkgs.typstyle}/bin/typstyle";
           auto-format = true;
         }
         {
           name = "nix";
-          language-servers = ["nixd"];
-          formatter.command = "${pkgs.nixfmt-rfc-style}/bin/nixfmt";
+          language-servers = [ "nixd" ];
+          formatter.command = "${pkgs.nixfmt}/bin/nixfmt";
           auto-format = true;
         }
       ];
