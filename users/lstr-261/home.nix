@@ -23,7 +23,9 @@
       pc = "podman compose";
     };
   };
+  programs.atuin.enable = true;
   programs.helix.enable = true;
+  programs.yazi.enable = true;
   programs.starship.enable = true;
   stylix.targets.starship.enable = false;
   programs.lazygit.enable = true;

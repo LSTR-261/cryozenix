@@ -6,11 +6,10 @@
 {
   imports = [
     ./btrfs.nix
-    ./artcraft.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.cudaSupport = true;
+  # nixpkgs.config.cudaSupport = true;
   nix.settings = {
     extra-substituters = [
       "https://cache.nixos-cuda.org"

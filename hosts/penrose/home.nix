@@ -10,7 +10,10 @@
     inputs.zen-browser.homeModules.default
   ];
   home.packages = with pkgs; [
-    musescore
+    # musescore
+    eden
+    ryubing
+    cemu
   ];
   programs.brave-origin.enable = true;
   stylix.targets.zen-browser.profileNames = [ "default" ]; # or your zen profile name
@@ -40,11 +43,18 @@
       "nix"
       "toml"
       "json"
+      "vhdl"
+      "typst"
     ];
     extraPackages = with pkgs; [
       nixd
       nil
       nixfmt
+      tinymist
+      typstyle
+      verilator
+      svls
+      ghdl
     ];
     userSettings = {
       helix_mode = true;
@@ -56,6 +66,7 @@
   };
   programs.prismlauncher.enable = true;
   programs.spotify-player.enable = true;
+  stylix.targets.spotify-player.enable = false;
   programs.alacritty.enable = true;
   programs.alacritty = {
     settings = {

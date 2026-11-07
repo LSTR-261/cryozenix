@@ -9,6 +9,7 @@
   imports = [
     ./hardware.nix
     ./disko.nix
+    inputs.artcraft.nixosModules.default
   ];
   stylix.enable = true;
   stylix = {
@@ -25,8 +26,9 @@
     };
     icons = {
       enable = true;
-      dark = "Fluent";
-      package = pkgs.fluent-icon-theme;
+      package = pkgs.morewaita-icon-theme;
+      dark = "MoreWaita";
+      light = "MoreWaita";
     };
     fonts = {
       monospace.name = "Maple Mono NF";
@@ -70,6 +72,12 @@
     enable = true;
     openFirewall = true;
   };
+  # services.syncthing = {
+  # enable = true;
+  # user = "lstr-261";
+  # dataDir = "/home/your-desktop-username";
+  # openDefaultPorts = true;
+  # };
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
@@ -78,27 +86,38 @@
     platformio-core.udev
     openocd
   ];
+  services.netbird.enable = true;
   programs.nix-ld.enable = true;
   programs.steam.enable = true;
   programs.gamemode.enable = true;
   programs.noctalia.enable = true;
-  nixpkgs.overlays = [
-    (final: prev: {
-      krita =
-        (import prev.path {
-          inherit (prev) system;
-          config = prev.config // {
-            cudaSupport = false;
-          };
-        }).krita;
-    })
-  ];
+  programs.moonlight-qt.enable = true;
+  programs.artcraft = {
+    enable = true;
+    apps = [
+      "photocraft"
+      "vectorcraft"
+      "filmcraft"
+      "lightcraft"
+      "pdfcraft"
+      "effectcraft"
+      "designcraft"
+      "figcraft"
+      "soundcraft"
+
+      "wordcraft"
+      "gridcraft"
+      "deckcraft"
+
+      "cadcraft"
+    ];
+  };
   environment.systemPackages = with pkgs; [
     xwayland-satellite
     warehouse
     krita
     signal-desktop
-    btop
+    btop-cuda
     obsidian
     nautilus
     nautilus-python
@@ -118,6 +137,14 @@
     solaar
     piper
     libratbag
+    hunspell
+    hunspellDicts.en_US
+    hunspellDicts.de_DE
+    dotnet-sdk
+    dotnet-runtime
+    adwaita-icon-theme
+    adwaita-icon-theme-legacy
+    hicolor-icon-theme
   ];
 
   hardware.logitech.wireless.enable = true;
