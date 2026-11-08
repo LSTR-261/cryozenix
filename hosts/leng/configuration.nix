@@ -27,11 +27,15 @@
   services.udisks2.enable = true;
   stylix.enable = true;
   stylix = {
+    autoEnable = false;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";
     polarity = "dark";
-    fonts = {
-      monospace.name = "Maple Mono NF";
-      monospace.package = pkgs.maple-mono.NF;
+    targets = {
+      console.enable = true;
+      glance.enable = true;
+      kmscon.enable = true;
+      limine.enable = true;
+      plymouth.enable = true;
     };
   };
   programs.nh.enable = true;

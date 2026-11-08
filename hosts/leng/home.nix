@@ -16,6 +16,16 @@
     "Audiobooks".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/audiobooks";
     "Workspace".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/workspace";
   };
+  stylix.autoEnable = false;
+  stylix.targets = {
+    fish.enable = true;
+    bat.enable = true;
+    btop.enable = true;
+    helix.enable = true;
+    lazygit.enable = true;
+    yazi.enable = true;
+    zellij.enable = true;
+  };
   programs.helix = {
     enable = true;
     defaultEditor = true;
@@ -30,8 +40,8 @@
       language-server.tinymist = {
         command = "${pkgs.tinymist}/bin/tinymist";
         config = {
-          exportPdf = "onSave";
-          formatterMode = "typstyle";
+          # exportPdf = "onSave";
+          # formatterMode = "typstyle";
           preview = {
             background = {
               enabled = true;

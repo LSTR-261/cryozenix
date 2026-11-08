@@ -4,6 +4,9 @@
   ...
 }:
 {
+  imports = [
+    ./dashboard.nix
+  ];
   users.groups.media = { };
   users.users = {
     navidrome.extraGroups = [ "media" ];
@@ -42,55 +45,64 @@
       }
     '';
     virtualHosts."*.lstr-261.eu".extraConfig = ''
-      @immich host immich.lstr-261.eu
-      handle @immich {
-        reverse_proxy 127.0.0.1:2283
-      }
+            @glance host glance.lstr-261.eu
+            handle @glance {
+              reverse_proxy 127.0.0.1:5678
+            }
 
-      @vault host vault.lstr-261.eu
-      handle @vault {
-        reverse_proxy 127.0.0.1:8222
-      }
+            @immich host immich.lstr-261.eu
+            handle @immich {
+              reverse_proxy 127.0.0.1:2283
+            }
 
-      @audio host audio.lstr-261.eu
-      handle @audio {
-        reverse_proxy 127.0.0.1:8000
-      }
+            @vault host vault.lstr-261.eu
+            handle @vault {
+              reverse_proxy 127.0.0.1:8222
+            }
 
-      @music host music.lstr-261.eu
-      handle @music {
-        reverse_proxy 127.0.0.1:4533
-      }
+            @audio host audio.lstr-261.eu
+            handle @audio {
+              reverse_proxy 127.0.0.1:8000
+            }
 
-      @git host git.lstr-261.eu
-      handle @git {
-        reverse_proxy 127.0.0.1:2598
-      }
+            @music host music.lstr-261.eu
+            handle @music {
+              reverse_proxy 127.0.0.1:4533
+            }
 
-      @docs host docs.lstr-261.eu
-      handle @docs {
-        reverse_proxy 127.0.0.1:1221
-      }
+            @git host git.lstr-261.eu
+            handle @git {
+              reverse_proxy 127.0.0.1:2598
+            }
 
-      @files host files.lstr-261.eu
-      handle @files {
-        reverse_proxy 127.0.0.1:3923
-      }
+            @docs host docs.lstr-261.eu
+            handle @docs {
+              reverse_proxy 127.0.0.1:1221
+            }
 
-      @jupyter host jupyter.lstr-261.eu
-      handle @jupyter {
-        reverse_proxy 127.0.0.1:8888
-      }
+            @files host files.lstr-261.eu
+            handle @files {
+              reverse_proxy 127.0.0.1:3923
+            }
 
-      @typst host typst.lstr-261.eu
+            @jupyter host jupyter.lstr-261.eu
+            handle @jupyter {
+              reverse_proxy 127.0.0.1:8888
+            }
+
+            @typst host typst.lstr-261.eu
       handle @typst {
-        reverse_proxy 127.0.0.1:23635
+        reverse_proxy 127.0.0.1:23635 {
+          header_up Host 127.0.0.1:23635
+          header_up Origin http://127.0.0.1:23635
+        }
       }
 
-      @openhab host openhab.lstr-261.eu
-      handle @openhab {
-        reverse_proxy 10.200.4.25:8443
-      }
+            
+            @openhab host openhab.lstr-261.eu
+            handle @openhab {
+              reverse_proxy 10.200.4.25:8443
+            }
     '';
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
