@@ -178,6 +178,10 @@
     user = "lstr-261";
     group = "users";
     notebookDir = "/srv/data/workspace";
+    notebookConfig = ''
+      c.ServerApp.allow_remote_access = True
+      c.ServerApp.allow_origin = 'https://jupyter.lstr-261.eu'
+    '';
     password = "argon2:$argon2id$v=19$m=10240,t=10,p=8$1AuR/S4AiTFBfv2gA2e1EA$H1porwi8wNooRz+UsDpxA8Iknfcov/+F0LGXW0P/hR8";
     kernels.python3 =
       let

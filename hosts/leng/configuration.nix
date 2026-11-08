@@ -65,15 +65,6 @@
       package = pkgs.qemu_kvm;
       runAsRoot = true;
       swtpm.enable = true; # Required by Windows 11
-      ovmf = {
-        enable = true;
-        packages = [
-          (pkgs.OVMF.override {
-            secureBoot = true;
-            tpmSupport = true;
-          }).fd
-        ];
-      };
     };
   };
   systemd.tmpfiles.rules = [
