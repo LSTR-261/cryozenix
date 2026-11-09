@@ -72,7 +72,7 @@
     };
   };
   systemd.tmpfiles.rules = [
-    "d /srv/data/vms 0750 libvirtd libvirtd - +C"
+    "d /srv/data/vms 0750 root libvirtd -"
   ];
   users.users.lstr-261.autoSubUidGidRange = true;
   users.users.lstr-261.linger = true;
@@ -80,6 +80,7 @@
   environment.systemPackages = with pkgs; [
     btop-cuda
     podman-compose
+    virt-manager
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
   time.timeZone = "Europe/Berlin";

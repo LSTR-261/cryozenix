@@ -25,7 +25,7 @@
 
     # Personal study & documents folders on NVMe
     "d /srv/data/documents 0750 lstr-261 users -"
-    "d /srv/data/workspace 0750 lstr-261 users -"
+    "d /srv/data/workspace 0755 lstr-261 users -"
 
     # Strict single-service folders (keep isolated)
     "d /srv/data/immich 0750 immich immich -"

@@ -33,10 +33,12 @@
     "amd_iommu=on"
     "iommu=pt"
     "video=efifb:off"
-    "video=simplefb:off"
     "initcall_blacklist=sysfb_init"
     "vfio-pci.ids=10de:1fb0,10de:10fa"
   ];
+  boot.extraModprobeConfig = ''
+    options vfio-pci disable_idle_d3=0
+  '';
   networking.useDHCP = lib.mkDefault true;
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
