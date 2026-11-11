@@ -30,7 +30,7 @@
   ];
   boot.extraModulePackages = [ ];
   boot.kernelParams = [
-    "amd_iommu=on"
+    "amd_iommu=force_enable"
     "iommu=pt"
     "video=efifb:off"
     "initcall_blacklist=sysfb_init"

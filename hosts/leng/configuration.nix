@@ -50,7 +50,10 @@
   networking.firewall = {
     enable = true;
     trustedInterfaces = [ "wt0" ];
-    allowedTCPPorts = [ 22 ];
+    allowedTCPPorts = [
+      22
+      5900
+    ];
     allowedUDPPorts = [
       9
       51820

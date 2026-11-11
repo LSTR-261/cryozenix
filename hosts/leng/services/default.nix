@@ -164,7 +164,7 @@
       PORT = 1221;
       HOST = "127.0.0.1";
       STORAGE_LOCAL_ROOT_PATH = "/srv/data/papra";
-      APP_BASE_URL = "https://papra.lstr-261.eu";
+      APP_BASE_URL = "https://docs.lstr-261.eu";
     };
   };
   systemd.services.papra.serviceConfig.ReadWritePaths = [ "/srv/data/papra" ];
