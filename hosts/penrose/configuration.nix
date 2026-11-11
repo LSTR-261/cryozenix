@@ -81,6 +81,7 @@
   programs.gamemode.enable = true;
   programs.noctalia.enable = true;
   programs.moonlight-qt.enable = true;
+  programs.virt-manager.enable = true;
   programs.artcraft = {
     enable = true;
     apps = [
