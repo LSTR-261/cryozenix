@@ -32,9 +32,9 @@
   boot.kernelParams = [
     "amd_iommu=force_enable"
     "iommu=pt"
-    "video=efifb:off"
-    "initcall_blacklist=sysfb_init"
     "vfio-pci.ids=10de:1fb0,10de:10fa"
+    # "video=efifb:off"
+    # "initcall_blacklist=sysfb_init"
   ];
   boot.extraModprobeConfig = ''
     options vfio-pci disable_idle_d3=0

@@ -42,7 +42,7 @@
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
-  networking.interfaces.enp4s0.wakeOnLan.enable = true;
+  networking.interfaces.enp42s0.wakeOnLan.enable = true;
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 1;
     "net.ipv6.conf.all.forwarding" = 1;
