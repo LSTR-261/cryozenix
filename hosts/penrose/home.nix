@@ -14,6 +14,7 @@
     eden
     ryubing
     cemu
+    osu-lazer-bin
   ];
   # programs.brave-origin.enable = true;
   stylix.targets.zen-browser.profileNames = [ "default" ]; # or your zen profile name
@@ -64,7 +65,6 @@
     enable = true;
     vencord.useSystem = true;
   };
-  programs.discord.enable = true;
   programs.prismlauncher.enable = true;
   programs.spotify-player.enable = true;
   stylix.targets.spotify-player.enable = false;
