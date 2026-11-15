@@ -21,6 +21,8 @@
       u = "nix flake update nixpkgs home-manager stylix";
       d = "sudo xh --pretty all -d";
       pc = "podman compose";
+      v = "sudo virsh";
+      zzz = "sudo systemctl suspend";
     };
   };
   programs.atuin.enable = true;
@@ -34,4 +36,5 @@
     enable = true;
     nix-direnv.enable = true;
   };
+  programs.antigravity-cli.enable = true;
 }

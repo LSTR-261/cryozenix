@@ -15,6 +15,8 @@
     "Shared".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/shared";
     "Audiobooks".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/audiobooks";
     "Workspace".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/workspace";
+    "Movies".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/movies";
+    "TV".source = config.lib.file.mkOutOfStoreSymlink "/srv/data/tv";
   };
   stylix.autoEnable = false;
   stylix.targets = {

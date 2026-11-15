@@ -7,11 +7,12 @@
   imports = [
     ./dashboard.nix
   ];
-  users.groups.media = { };
+  users.groups.media.gid = 990;
   users.users = {
     navidrome.extraGroups = [ "media" ];
     audiobookshelf.extraGroups = [ "media" ];
     copyparty.extraGroups = [ "media" ];
+    jellyfin.extraGroups = [ "media" ];
     # aria2.extraGroups = ["media"];
   };
   systemd.tmpfiles.rules = [
@@ -22,6 +23,8 @@
     "d /srv/data/shared 2775 lstr-261 media -"
     "d /srv/data/audiobooks 2775 lstr-261 media -"
     "d /srv/data/podcasts 2775 lstr-261 media -"
+    "d /srv/data/movies 2775 lstr-261 media -"
+    "d /srv/data/tv 2775 lstr-261 media -"
 
     # Personal study & documents folders on NVMe
     "d /srv/data/documents 0750 lstr-261 users -"
@@ -31,6 +34,10 @@
     "d /srv/data/immich 0750 immich immich -"
     "d /srv/data/papra 0750 papra papra -"
     "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
+
+    # Arrr
+    "d /var/lib/decypharr 0775 lstr-261 media -"
+    "d /mnt/decypharr 0775 lstr-261 media -"
   ];
   services.caddy = {
     enable = true;
@@ -45,64 +52,93 @@
       }
     '';
     virtualHosts."*.lstr-261.eu".extraConfig = ''
-            @glance host glance.lstr-261.eu
-            handle @glance {
-              reverse_proxy 127.0.0.1:5678
-            }
+      @glance host glance.lstr-261.eu
+      handle @glance {
+        reverse_proxy 127.0.0.1:5678
+      }
 
-            @immich host immich.lstr-261.eu
-            handle @immich {
-              reverse_proxy 127.0.0.1:2283
-            }
+      @immich host immich.lstr-261.eu
+      handle @immich {
+        reverse_proxy 127.0.0.1:2283
+      }
 
-            @vault host vault.lstr-261.eu
-            handle @vault {
-              reverse_proxy 127.0.0.1:8222
-            }
+      @vault host vault.lstr-261.eu
+      handle @vault {
+        reverse_proxy 127.0.0.1:8222
+      }
 
-            @audio host audio.lstr-261.eu
-            handle @audio {
-              reverse_proxy 127.0.0.1:8000
-            }
+      @audio host audio.lstr-261.eu
+      handle @audio {
+        reverse_proxy 127.0.0.1:8000
+      }
 
-            @music host music.lstr-261.eu
-            handle @music {
-              reverse_proxy 127.0.0.1:4533
-            }
+      @music host music.lstr-261.eu
+      handle @music {
+        reverse_proxy 127.0.0.1:4533
+      }
 
-            @git host git.lstr-261.eu
-            handle @git {
-              reverse_proxy 127.0.0.1:2598
-            }
+      @git host git.lstr-261.eu
+      handle @git {
+        reverse_proxy 127.0.0.1:2598
+      }
 
-            @docs host docs.lstr-261.eu
-            handle @docs {
-              reverse_proxy 127.0.0.1:1221
-            }
+      @papra host docs.lstr-261.eu
+      handle @papra {
+        reverse_proxy 127.0.0.1:1221
+      }
 
-            @files host files.lstr-261.eu
-            handle @files {
-              reverse_proxy 127.0.0.1:3923
-            }
+      @jellyfin host tv.lstr-261.eu
+      handle @jellyfin {
+        reverse_proxy 127.0.0.1:8096
+      }
 
-            @jupyter host jupyter.lstr-261.eu
-            handle @jupyter {
-              reverse_proxy 127.0.0.1:8888
-            }
+      @seerr host seerr.lstr-261.eu
+      handle @seerr {
+        reverse_proxy 127.0.0.1:5055
+      }
 
-            @typst host typst.lstr-261.eu
+      @prowlarr host prowlarr.lstr-261.eu
+      handle @prowlarr {
+        reverse_proxy 127.0.0.1:9696
+      }
+
+      @radarr host radarr.lstr-261.eu
+      handle @radarr {
+        reverse_proxy 127.0.0.1:7878
+      }
+
+      @sonarr host sonarr.lstr-261.eu
+      handle @sonarr {
+        reverse_proxy 127.0.0.1:8989
+      }
+
+      @decypharr host nzb.lstr-261.eu
+      handle @decypharr {
+        reverse_proxy 127.0.0.1:8282
+      }
+
+      @files host files.lstr-261.eu
+      handle @files {
+        reverse_proxy 127.0.0.1:3923
+      }
+
+      @jupyter host jupyter.lstr-261.eu
+      handle @jupyter {
+        reverse_proxy 127.0.0.1:8888
+      }
+
+      @typst host typst.lstr-261.eu
       handle @typst {
         reverse_proxy 127.0.0.1:23635 {
           header_up Host 127.0.0.1:23635
           header_up Origin http://127.0.0.1:23635
         }
       }
-
-            
-            @openhab host openhab.lstr-261.eu
-            handle @openhab {
-              reverse_proxy 10.200.4.25:8443
-            }
+          
+      @openhab host openhab.lstr-261.eu
+      handle @openhab {
+        reverse_proxy 10.200.4.25:8443
+      }
     '';
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
@@ -183,6 +219,48 @@
       };
     };
   };
+  services.jellyfin = {
+    enable = true;
+  };
+  # services.seerr = {
+  #   enable = true;
+  #   port = 5055;
+  # };
+  # services.prowlarr = {
+  #   enable = true;
+  # };
+  # services.radarr = {
+  #   enable = true;
+  #   group = "media";
+  # };
+  # services.sonarr = {
+  #   enable = true;
+  #   group = "media";
+  # };
+  # virtualisation.oci-containers = {
+  #   backend = "podman";
+  #   containers.decypharr = {
+  #     image = "docker.io/cy01/blackhole:latest";
+  #     autoStart = true;
+  #     environment = {
+  #       PUID = "1000"; # lstr-261 UID
+  #       PGID = "990"; # media group GID
+  #       UMASK = "002";
+  #       TZ = "Europe/Berlin";
+  #     };
+  #     ports = [ "127.0.0.1:8282:8282" ];
+  #     volumes = [
+  #       "/var/lib/decypharr:/app"
+  #       "/mnt/decypharr:/mnt/decypharr:rshared"
+  #       "/srv/data:/srv/data"
+  #     ];
+  #     extraOptions = [
+  #       "--device=/dev/fuse:/dev/fuse:rwm"
+  #       "--cap-add=SYS_ADMIN"
+  #       "--security-opt=apparmor:unconfined"
+  #     ];
+  #   };
+  # };
   services.jupyter = {
     enable = true;
     ip = "127.0.0.1";
