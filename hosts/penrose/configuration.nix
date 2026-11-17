@@ -15,7 +15,7 @@
   stylix.enable = true;
   stylix = {
     # base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";
-    image = ../../wp.png;
+    image = ../../assets/wp.png;
     polarity = "dark";
     cursor = {
       name = "everforest-cursors";
