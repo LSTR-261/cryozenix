@@ -52,8 +52,8 @@
     trustedInterfaces = [ "wt0" ];
     allowedTCPPorts = [
       22
-      80
-      443
+      # 80
+      # 443
     ];
     allowedUDPPorts = [
       9
@@ -83,6 +83,7 @@
 
   environment.systemPackages = with pkgs; [
     btop-cuda
+    btop-rocm
     podman-compose
     virt-manager
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default

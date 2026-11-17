@@ -267,7 +267,7 @@
     port = 8888;
     user = "lstr-261";
     group = "users";
-    notebookDir = "/srv/data/workspace";
+    notebookDir = "/srv/data/workspace/jupyter";
     notebookConfig = ''
       c.ServerApp.allow_remote_access = True
       c.ServerApp.allow_origin = 'https://jupyter.lstr-261.eu'
