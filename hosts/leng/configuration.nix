@@ -82,7 +82,6 @@
   users.users.lstr-261.linger = true;
 
   environment.systemPackages = with pkgs; [
-    btop-cuda
     btop-rocm
     podman-compose
     virt-manager

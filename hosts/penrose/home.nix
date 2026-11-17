@@ -196,11 +196,11 @@
             options = {
               # Gives autocomplete for NixOS options
               nixos = {
-                expr = ''(builtins.getFlake "${config.home.homeDirectory}/.config/nixos-config").nixosConfigurations."default".options'';
+                expr = ''(builtins.getFlake "${config.home.homeDirectory}/.config/nixos-config").nixosConfigurations."penrose".options'';
               };
               # Gives autocomplete for Home Manager options
               home-manager = {
-                expr = ''(builtins.getFlake "${config.home.homeDirectory}/.config/nixos-config").homeConfigurations."${config.home.username}".options'';
+                expr = ''(builtins.getFlake "${config.home.homeDirectory}/.config/nixos-config").nixosConfigurations."penrose".options.home-manager.users.type.getSubOptions []'';
               };
             };
           };
