@@ -1,51 +1,69 @@
 {
   pkgs,
+  lib,
   hostName,
   ...
 }:
 {
   nixpkgs.config.allowUnfree = true;
-  # nixpkgs.config.cudaSupport = true;
-  nix.settings = {
-    extra-substituters = [
-      "https://cache.nixos-cuda.org"
-    ];
-    extra-trusted-public-keys = [
-      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-    ];
-  };
 
-  nix.settings = {
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-    auto-optimise-store = true;
-  };
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
+  nix = {
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      auto-optimise-store = true;
+      extra-substituters = [ "https://cache.nixos-cuda.org" ];
+      extra-trusted-public-keys = [
+        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+      ];
+    };
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
   };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.loader.limine = {
-    enable = true;
-  };
+  boot.loader.limine.enable = true;
   boot.plymouth.enable = true;
+
   networking = {
-    networkmanager.enable = true;
     inherit hostName;
+    networkmanager.enable = true;
   };
+
+  time.timeZone = "Europe/Berlin";
+  i18n.defaultLocale = "en_US.UTF-8";
+
   services.netbird.enable = true;
+  services.openssh.enable = true;
+  services.udisks2.enable = true;
+
+  programs.nh = {
+    enable = true;
+    flake = "~/.config/nixos-config";
+  };
+  programs.nix-ld.enable = true;
+
   security = {
     polkit.enable = true;
     sudo.execWheelOnly = true;
   };
-  hardware.graphics.enable = true;
-  hardware.graphics.enable32Bit = true;
+
+  stylix.enable = true;
+
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+
   environment.systemPackages = with pkgs; [
     git
     curl
+    dnsutils
+    pciutils
   ];
 }

@@ -8,7 +8,7 @@
   imports = [
     ./disko.nix
     ./hardware.nix
-    ./services
+    ./services.nix
     inputs.agenix.nixosModules.default
     inputs.copyparty.nixosModules.default
   ];
@@ -52,8 +52,8 @@
     trustedInterfaces = [ "wt0" ];
     allowedTCPPorts = [
       22
-      # 80
-      # 443
+      80
+      443
     ];
     allowedUDPPorts = [
       9

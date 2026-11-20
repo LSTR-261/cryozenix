@@ -1,23 +1,53 @@
 {
   pkgs,
+  lib,
   config,
   ...
 }:
-{
-  imports = [
-    ./dashboard.nix
-  ];
-  users.groups.media.gid = 990;
-  users.users = {
-    navidrome.extraGroups = [ "media" ];
-    audiobookshelf.extraGroups = [ "media" ];
-    copyparty.extraGroups = [ "media" ];
-    jellyfin.extraGroups = [ "media" ];
-    # aria2.extraGroups = ["media"];
+let
+  # Map subdomain -> upstream target for Caddy wildcard vhost
+  vhosts = {
+    glance = "127.0.0.1:5678";
+    immich = "127.0.0.1:2283";
+    vault = "127.0.0.1:8222";
+    audio = "127.0.0.1:8000";
+    music = "127.0.0.1:4533";
+    git = "127.0.0.1:2598";
+    docs = "127.0.0.1:1221";
+    tv = "127.0.0.1:8096";
+    seerr = "127.0.0.1:5055";
+    prowlarr = "127.0.0.1:9696";
+    radarr = "127.0.0.1:7878";
+    sonarr = "127.0.0.1:8989";
+    nzb = "127.0.0.1:8282";
+    files = "127.0.0.1:3923";
+    jupyter = "127.0.0.1:8888";
+    openhab = "10.200.4.25:8443";
   };
+
+  mkProxyBlock = sub: target: ''
+    @${sub} host ${sub}.lstr-261.eu
+    handle @${sub} {
+      reverse_proxy ${target}
+    }
+  '';
+in
+{
+  users.groups.media.gid = 990;
+  users.users =
+    lib.genAttrs
+      [
+        "navidrome"
+        "audiobookshelf"
+        "copyparty"
+        "jellyfin"
+      ]
+      (_: {
+        extraGroups = [ "media" ];
+      });
+
   systemd.tmpfiles.rules = [
     "d /srv/data 0755 root root -"
-    # Shared user + service folders (2775 = rwxrwsr-x)
     "d /srv/data/music 2775 lstr-261 media -"
     "d /srv/data/downloads 2775 lstr-261 media -"
     "d /srv/data/shared 2775 lstr-261 media -"
@@ -25,20 +55,24 @@
     "d /srv/data/podcasts 2775 lstr-261 media -"
     "d /srv/data/movies 2775 lstr-261 media -"
     "d /srv/data/tv 2775 lstr-261 media -"
-
-    # Personal study & documents folders on NVMe
     "d /srv/data/documents 0750 lstr-261 users -"
     "d /srv/data/workspace 0755 lstr-261 users -"
-
-    # Strict single-service folders (keep isolated)
     "d /srv/data/immich 0750 immich immich -"
     "d /srv/data/papra 0750 papra papra -"
     "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
-
-    # Arrr
     "d /var/lib/decypharr 0775 lstr-261 media -"
     "d /mnt/decypharr 0775 lstr-261 media -"
   ];
+  age.secrets = {
+    porkbun-env.file = ./secrets/porkbun-env.age;
+    # vaultwarden-env.file = ./secrets/vaultwarden-env.age;
+    copyparty-pwd = {
+      file = ./secrets/copyparty-pwd.age;
+      owner = "copyparty";
+      group = "copyparty";
+    };
+  };
+
   services.caddy = {
     enable = true;
     package = pkgs.caddy.withPlugins {
@@ -51,105 +85,32 @@
         api_secret_key {env.PORKBUN_API_SECRET_KEY}
       }
     '';
-    virtualHosts."*.lstr-261.eu".extraConfig = ''
-      @glance host glance.lstr-261.eu
-      handle @glance {
-        reverse_proxy 127.0.0.1:5678
-      }
-
-      @immich host immich.lstr-261.eu
-      handle @immich {
-        reverse_proxy 127.0.0.1:2283
-      }
-
-      @vault host vault.lstr-261.eu
-      handle @vault {
-        reverse_proxy 127.0.0.1:8222
-      }
-
-      @audio host audio.lstr-261.eu
-      handle @audio {
-        reverse_proxy 127.0.0.1:8000
-      }
-
-      @music host music.lstr-261.eu
-      handle @music {
-        reverse_proxy 127.0.0.1:4533
-      }
-
-      @git host git.lstr-261.eu
-      handle @git {
-        reverse_proxy 127.0.0.1:2598
-      }
-
-      @papra host docs.lstr-261.eu
-      handle @papra {
-        reverse_proxy 127.0.0.1:1221
-      }
-
-      @jellyfin host tv.lstr-261.eu
-      handle @jellyfin {
-        reverse_proxy 127.0.0.1:8096
-      }
-
-      @seerr host seerr.lstr-261.eu
-      handle @seerr {
-        reverse_proxy 127.0.0.1:5055
-      }
-
-      @prowlarr host prowlarr.lstr-261.eu
-      handle @prowlarr {
-        reverse_proxy 127.0.0.1:9696
-      }
-
-      @radarr host radarr.lstr-261.eu
-      handle @radarr {
-        reverse_proxy 127.0.0.1:7878
-      }
-
-      @sonarr host sonarr.lstr-261.eu
-      handle @sonarr {
-        reverse_proxy 127.0.0.1:8989
-      }
-
-      @decypharr host nzb.lstr-261.eu
-      handle @decypharr {
-        reverse_proxy 127.0.0.1:8282
-      }
-
-      @files host files.lstr-261.eu
-      handle @files {
-        reverse_proxy 127.0.0.1:3923
-      }
-
-      @jupyter host jupyter.lstr-261.eu
-      handle @jupyter {
-        reverse_proxy 127.0.0.1:8888
-      }
-
-      @typst host typst.lstr-261.eu
-      handle @typst {
-        reverse_proxy 127.0.0.1:23635 {
-          header_up Host 127.0.0.1:23635
-          header_up Origin http://127.0.0.1:23635
+    virtualHosts."*.lstr-261.eu".extraConfig =
+      lib.concatStringsSep "\n" (lib.mapAttrsToList mkProxyBlock vhosts)
+      + ''
+        @typst host typst.lstr-261.eu
+        handle @typst {
+          reverse_proxy 127.0.0.1:23635 {
+            header_up Host 127.0.0.1:23635
+            header_up Origin http://127.0.0.1:23635
+          }
         }
-      }
-          
-      @openhab host openhab.lstr-261.eu
-      handle @openhab {
-        reverse_proxy 10.200.4.25:8443
-      }
-    '';
+      '';
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
-  age.secrets = {
-    porkbun-env.file = ../secrets/porkbun-env.age;
-    copyparty-pwd = {
-      file = ../secrets/copyparty-pwd.age;
-      owner = "copyparty";
-      group = "copyparty";
-    };
+
+  services.glance = {
+    enable = true;
+    settings = { };
   };
+  systemd.services.glance.serviceConfig = {
+    ExecStart = [
+      ""
+      "${pkgs.glance}/bin/glance --config /srv/data/workspace/glance.yml"
+    ];
+    BindReadOnlyPaths = [ "/srv/data/workspace/glance.yml" ];
+  };
+
   services.immich = {
     enable = true;
     host = "127.0.0.1";
@@ -157,11 +118,13 @@
     user = "immich";
     mediaLocation = "/srv/data/immich";
   };
+
   services.audiobookshelf = {
     enable = true;
     host = "127.0.0.1";
     port = 8000;
   };
+
   services.navidrome = {
     enable = true;
     settings = {
@@ -170,16 +133,18 @@
       MusicFolder = "/srv/data/music";
     };
   };
+
   services.vaultwarden = {
     enable = true;
     config = {
       DOMAIN = "https://vault.lstr-261.eu";
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = 8222;
-      SIGNUPS_ALLOWED = true;
+      SIGNUPS_ALLOWED = false;
       ROCKET_LOG = "critical";
     };
   };
+
   services.forgejo = {
     enable = true;
     package = pkgs.forgejo;
@@ -194,6 +159,7 @@
       };
     };
   };
+
   services.papra = {
     enable = true;
     environment = {
@@ -204,6 +170,7 @@
     };
   };
   systemd.services.papra.serviceConfig.ReadWritePaths = [ "/srv/data/papra" ];
+
   services.copyparty = {
     enable = true;
     settings = {
@@ -219,6 +186,7 @@
       };
     };
   };
+
   services.jellyfin = {
     enable = true;
   };

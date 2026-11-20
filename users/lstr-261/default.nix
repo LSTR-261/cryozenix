@@ -24,6 +24,7 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFZsgO8esokogGeEXrblWH0HtiTTjhobGpeN/2J4+58Z termux-EULR"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILvCzOHE06VyOQWJAfZ2iYAKLzOWAueW2D+oEyPcd+dF nix-on-droid@localhost"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKjKJIO7s9HZcSkjdeyvNIc8gZeopx7Q9ZhGQ55c0+Xb u0_a580@localhost"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKzn2vm44qGgYDqhDRevzurghKONqHdQxUwE0rYd1JHU leona-home@daven"
     ];
     shell = pkgs.fish;
   };
