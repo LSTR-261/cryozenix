@@ -114,7 +114,8 @@
     file-roller
     loupe
     sushi
-    evince
+    papers
+    # evince
     ffmpegthumbnailer
     webp-pixbuf-loader
     mpv
