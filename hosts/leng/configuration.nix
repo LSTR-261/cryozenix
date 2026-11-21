@@ -61,7 +61,6 @@
     ];
   };
 
-  programs.nix-ld.enable = true;
   virtualisation.podman = {
     enable = true;
     dockerCompat = true;
@@ -85,6 +84,10 @@
     btop-rocm
     podman-compose
     virt-manager
+    tldr
+    bat
+    pandoc
+
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
   time.timeZone = "Europe/Berlin";
