@@ -18,9 +18,9 @@
     image = ../../assets/wp.png;
     polarity = "dark";
     cursor = {
-      name = "everforest-cursors";
-      size = 32;
-      package = pkgs.everforest-cursors;
+      package = pkgs.capitaine-cursors-themed;
+      name = "capitaine-cursors-gruvbox";
+      size = 24;
     };
     opacity = {
       terminal = 0.67;
