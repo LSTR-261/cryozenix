@@ -3,7 +3,7 @@
     disk = {
       main = {
         type = "disk";
-        device = "/dev/disk/by-id/WD_BLACK_SN770_1TB_23181S401094";
+        device = "/dev/sda";
         content = {
           type = "gpt";
           partitions = {

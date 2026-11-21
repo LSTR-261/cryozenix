@@ -1,8 +1,9 @@
 {
-  description = "Minimal NixOS Configuration";
+  description = "Kenshi";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixos-hardware.url = "github:nixos/nixos-hardware";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -15,36 +16,16 @@
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Desktop
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     artcraft = {
       url = "github:devitek/artcraft-nixos";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Server
-    agenix = {
-      url = "github:ryantm/agenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    copyparty = {
-      url = "github:9001/copyparty";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
   outputs = inputs: {
     nixosConfigurations = (import ./lib { inherit inputs; }).loadHosts {
-      penrose = {
-        users = [ "lstr-261" ];
-        system = "x86_64-linux";
-      };
-      leng = {
-        users = [ "lstr-261" ];
+      bmo = {
+        users = [ "talip" ];
         system = "x86_64-linux";
       };
     };

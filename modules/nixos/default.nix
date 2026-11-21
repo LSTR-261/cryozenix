@@ -14,10 +14,6 @@
         "flakes"
       ];
       auto-optimise-store = true;
-      extra-substituters = [ "https://cache.nixos-cuda.org" ];
-      extra-trusted-public-keys = [
-        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-      ];
     };
     gc = {
       automatic = true;
@@ -36,15 +32,15 @@
   };
 
   time.timeZone = "Europe/Berlin";
-  i18n.defaultLocale = "en_US.UTF-8";
+  # i18n.defaultLocale = "en_US.UTF-8";
 
-  services.netbird.enable = true;
+  # services.netbird.enable = true;
   services.openssh.enable = true;
   services.udisks2.enable = true;
 
   programs.nh = {
     enable = true;
-    flake = "~/.config/nixos-config";
+    flake = "~/.config/nixos-config/";
   };
   programs.nix-ld.enable = true;
 

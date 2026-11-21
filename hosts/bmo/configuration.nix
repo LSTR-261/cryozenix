@@ -18,9 +18,9 @@
     image = ../../assets/wp.png;
     polarity = "dark";
     cursor = {
-      name = "everforest-cursors";
-      size = 32;
-      package = pkgs.everforest-cursors;
+      package = pkgs.capitaine-cursors-themed;
+      name = "capitaine-cursors-gruvbox";
+      size = 24;
     };
     opacity = {
       terminal = 0.67;
@@ -32,19 +32,31 @@
       light = "MoreWaita";
     };
     fonts = {
-      monospace.name = "Maple Mono NF";
-      monospace.package = pkgs.maple-mono.NF;
-      serif = config.stylix.fonts.monospace;
-      sansSerif = config.stylix.fonts.monospace;
-      emoji = config.stylix.fonts.monospace;
+      monospace = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font";
+      };
+      sansSerif = {
+        package = pkgs.inter;
+        name = "Inter";
+      };
+      serif = {
+        package = pkgs.newsreader;
+        name = "Newsreader";
+      };
     };
   };
   programs.nh.enable = true;
-  services.displayManager.noctalia-greeter = {
+  services.displayManager.ly = {
     enable = true;
     settings = {
-      cursor.size = 24;
-      keyboard.layout = "eu";
+      animation = "gameoflife"; # doom (PSX DOOM FIRE), colormix, matrix
+      bigclock = "en";
+      bigclock_seconds = true;
+      default_input = "password";
+      lang = "de";
+      numlock = "true";
+      shell = "false";
     };
   };
   programs.niri.enable = true;
@@ -64,85 +76,52 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    # jack.enable = true;
-    # wireplumber.enable = true;
   };
   security.rtkit.enable = true;
   programs.localsend = {
     enable = true;
     openFirewall = true;
   };
-  services.udev.packages = with pkgs; [
-    platformio-core.udev
-    openocd
-  ];
   programs.nix-ld.enable = true;
   programs.steam.enable = true;
   programs.gamemode.enable = true;
   programs.noctalia.enable = true;
-  programs.moonlight-qt.enable = true;
-  programs.virt-manager.enable = true;
+  programs.noctalia.recommendedServices.enable = true;
   programs.artcraft = {
     enable = true;
     apps = [
       "photocraft"
-      "vectorcraft"
       "filmcraft"
       "lightcraft"
       "pdfcraft"
-      "effectcraft"
-      "designcraft"
-      "figcraft"
       "soundcraft"
-
       "wordcraft"
       "gridcraft"
       "deckcraft"
-
-      "cadcraft"
     ];
   };
   environment.systemPackages = with pkgs; [
     xwayland-satellite
-    warehouse
-    krita
     signal-desktop
-    btop-cuda
+    btop-rocm
     obsidian
     nautilus
     nautilus-python
     file-roller
     loupe
-    sushi
-    papers
-    # evince
+    # sushi
+    # papers
     ffmpegthumbnailer
     webp-pixbuf-loader
     mpv
+    brightnessctl
     glfw
-    wineWow64Packages.stable
-    winetricks
-    cabextract
-    platformio
-    clang-tools
-    solaar
-    piper
-    libratbag
-    hunspell
-    hunspellDicts.en_US
-    hunspellDicts.de_DE
-    dotnet-sdk
-    dotnet-runtime
     adwaita-icon-theme
     adwaita-icon-theme-legacy
     hicolor-icon-theme
   ];
 
-  hardware.logitech.wireless.enable = true;
-  services.ratbagd.enable = true;
-  programs.solaar.enable = true;
-
   time.timeZone = "Europe/Berlin";
-  i18n.defaultLocale = "en_US.UTF-8";
+  i18n.defaultLocale = "de_DE.UTF-8";
   system.stateVersion = "26.05";
 }
