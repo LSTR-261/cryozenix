@@ -217,6 +217,27 @@
         "type": "github"
       }
     },
+    "gj1118-helix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1793328453,
+        "narHash": "sha256-mM95Fk0dtxhOFSF0WyT6mOwu5iTR5oN/jzJQ2yuDbJk=",
+        "owner": "gj1118",
+        "repo": "helix",
+        "rev": "2610b17609de15a1f1a944a6f16a1ffd5160fa2e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gj1118",
+        "repo": "helix",
+        "type": "github"
+      }
+    },
     "gnome-shell": {
       "flake": false,
       "locked": {
@@ -324,10 +345,32 @@
         "artcraft": "artcraft",
         "copyparty": "copyparty",
         "disko": "disko",
+        "gj1118-helix": "gj1118-helix",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "stylix": "stylix",
         "zen-browser": "zen-browser"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "gj1118-helix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791189933,
+        "narHash": "sha256-Y8eN7ki0Urx4Ojf4w1xSpWg8uk/3lJqK+E0Oth77rH0=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "e60029353d0c48d216bc4b065168ccd4079c166f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "stylix": {

@@ -51,6 +51,7 @@
   programs.xwayland.enable = true;
   services.openssh.enable = true;
   services.flatpak.enable = true;
+  services.bazarr.enable = true;
   services.gvfs.enable = true;
   services.udisks2.enable = true;
   services.avahi = {

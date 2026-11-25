@@ -71,6 +71,11 @@ in
           cursorline = true;
           color-modes = true;
           # bufferline = "multiple";
+          cmdline = {
+            style = "popup";
+            show-icons = true;
+
+          };
           whitespace.render = {
             space = "none";
             tab = "all";
