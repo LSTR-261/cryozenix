@@ -52,8 +52,8 @@
     trustedInterfaces = [ "wt0" ];
     allowedTCPPorts = [
       22
-      80
-      443
+      # 80
+      # 443
     ];
     allowedUDPPorts = [
       9

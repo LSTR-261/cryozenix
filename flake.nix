@@ -15,6 +15,10 @@
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    gj1118-helix = {
+      url = "github:gj1118/helix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Desktop
     zen-browser = {

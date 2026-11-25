@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   hostName,
   ...
 }:
@@ -48,6 +49,7 @@ in
     };
     helix = {
       enable = true;
+      package = inputs.gj1118-helix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultEditor = true;
       extraPackages = with pkgs; [
         nixd
@@ -68,7 +70,7 @@ in
           mouse = true;
           cursorline = true;
           color-modes = true;
-          bufferline = "multiple";
+          # bufferline = "multiple";
           whitespace.render = {
             space = "none";
             tab = "all";

@@ -23,6 +23,7 @@ let
     files = "127.0.0.1:3923";
     jupyter = "127.0.0.1:8888";
     openhab = "10.200.4.25:8443";
+    tasks = "127.0.0.1:3456";
   };
 
   mkProxyBlock = sub: target: ''
@@ -123,6 +124,13 @@ in
     enable = true;
     host = "127.0.0.1";
     port = 8000;
+  };
+
+  services.vikunja = {
+    enable = true;
+    frontendScheme = "https";
+    frontendHostname = "tasks.lstr-261.eu";
+    # Defaults to SQLite; PostgreSQL can also be configured via settings
   };
 
   services.navidrome = {
