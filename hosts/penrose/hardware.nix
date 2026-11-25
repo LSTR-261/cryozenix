@@ -21,10 +21,30 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [
     "kvm-amd"
+    "k10temp"
     "i2c-dev"
     "ddcci_backlight"
   ];
+  boot.kernelParams = [
+    "amd_pstate=active"
+  ];
   boot.blacklistedKernelModules = [ "amdgpu" ];
+
+  powerManagement = {
+    enable = true;
+    cpuFreqGovernor = "powersave";
+  };
+  nix.settings = {
+    max-jobs = "auto";
+    cores = 0; # Uses all 16 threads when building derivations locally
+  };
+
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25; # Uses up to 25% of your DDR5 RAM capacity as compressed swap
+  };
+  services.fwupd.enable = true;
 
   # boot.extraModulePackages = [ config.boot.kernelPackages.ddcci-driver ];
   services.xserver.videoDrivers = [ "nvidia" ];
@@ -52,6 +72,8 @@
     opentabletdriver
     lact
     ddcutil
+    lm_sensors
+    vulkan-tools
   ];
   hardware.i2c.enable = true;
   services.lact.enable = true;

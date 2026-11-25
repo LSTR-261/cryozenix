@@ -19,7 +19,7 @@
     polarity = "dark";
     cursor = {
       package = pkgs.capitaine-cursors-themed;
-      name = "capitaine-cursors-gruvbox";
+      name = "Capitaine Cursors (Gruvbox)";
       size = 24;
     };
     opacity = {
@@ -68,6 +68,10 @@
     # wireplumber.enable = true;
   };
   security.rtkit.enable = true;
+  services.hardware.openrgb = {
+    enable = true;
+    motherboard = "amd";
+  };
   programs.localsend = {
     enable = true;
     openFirewall = true;
@@ -90,9 +94,6 @@
       "filmcraft"
       "lightcraft"
       "pdfcraft"
-      "effectcraft"
-      "designcraft"
-      "figcraft"
       "soundcraft"
 
       "wordcraft"

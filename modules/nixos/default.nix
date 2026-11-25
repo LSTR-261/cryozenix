@@ -42,10 +42,8 @@
   services.openssh.enable = true;
   services.udisks2.enable = true;
 
-  programs.nh = {
-    enable = true;
-    flake = "~/.config/nixos-config";
-  };
+  programs.nh.enable = true;
+  programs.nh.flake = ".config/nixos-config";
   programs.nix-ld.enable = true;
 
   security = {

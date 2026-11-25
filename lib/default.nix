@@ -36,6 +36,7 @@ in
                 imports = [
                   "${self}/users/${userName}/home.nix"
                   "${self}/hosts/${hostName}/home.nix"
+                  "${self}/modules/homeManager"
                 ];
                 home.username = lib.mkDefault userName;
                 home.homeDirectory = lib.mkDefault "/home/${userName}";

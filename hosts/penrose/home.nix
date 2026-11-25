@@ -15,8 +15,11 @@
     ryubing
     cemu
     osu-lazer-bin
+    heroic
+    umu-launcher
+    wineWow64Packages.staging
   ];
-  # programs.brave-origin.enable = true;
+  programs.brave-origin.enable = true;
   stylix.targets.zen-browser.profileNames = [ "default" ]; # or your zen profile name
   programs.zen-browser = {
     enable = true;
