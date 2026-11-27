@@ -28,7 +28,7 @@
   stylix.enable = true;
   stylix = {
     autoEnable = false;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/uwunicorn.yaml"; # black-metal-bathory
     polarity = "dark";
     targets = {
       console.enable = true;

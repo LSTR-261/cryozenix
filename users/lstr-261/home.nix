@@ -36,7 +36,7 @@ in
       interactiveShellInit = "set fish_greeting";
       shellAbbrs = {
         rb = "nh os switch"; # Uses programs.nh.flake automatically
-        c = "cd ~/.config/nixos-config && hx .";
+        c = "cd ~/.config/nixos-config";
         nfu = "nix flake update";
         nfc = "nix flake check";
         s = "agenix -e";
@@ -87,11 +87,17 @@ in
             normal = "block";
             select = "underline";
           };
-          indent-guides = {
-            render = true;
-            character = "▏";
-            skip-levels = 1;
-          };
+          # indent-guides = {
+          #   render = true;
+          #   character = "▏";
+          #   skip-levels = 1;
+          # };
+          rulers = [
+            80
+            100
+            120
+          ];
+          ruler-char = "┊";
           lsp = {
             display-messages = true;
             display-inlay-hints = true;
