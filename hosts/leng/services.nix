@@ -24,6 +24,7 @@ let
     jupyter = "127.0.0.1:8888";
     openhab = "10.200.4.25:8443";
     tasks = "127.0.0.1:3456";
+    advent = "127.0.0.1:8099";
   };
 
   mkProxyBlock = sub: target: ''
@@ -34,6 +35,7 @@ let
   '';
 in
 {
+  imports = [ ./advent.nix ];
   users.groups.media.gid = 990;
   users.users =
     lib.genAttrs

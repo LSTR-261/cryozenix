@@ -11,6 +11,9 @@ let
   flakeExpr = "(builtins.getFlake \"${flakePath}\").nixosConfigurations.${hostName}";
 in
 {
+  home.packages = with pkgs; [
+    lean4
+  ];
   programs = {
     atuin.enable = true;
     zoxide.enable = true;
@@ -87,11 +90,11 @@ in
             normal = "block";
             select = "underline";
           };
-          # indent-guides = {
-          #   render = true;
-          #   character = "▏";
-          #   skip-levels = 1;
-          # };
+          indent-guides = {
+            render = true;
+            character = "▏";
+            skip-levels = 1;
+          };
           rulers = [
             80
             100
@@ -152,6 +155,10 @@ in
             formatter.command = lib.getExe pkgs.typstyle;
             language-servers = [ "tinymist" ];
           }
+          {
+            name = "lean";
+            language-servers = [ "lean" ];
+          }
         ];
 
         language-server = {
@@ -165,6 +172,10 @@ in
                 home-manager.expr = "${flakeExpr}.options.home-manager.users.type.getSubOptions []";
               };
             };
+          };
+          lean = {
+            command = "lake";
+            args = [ "serve" ];
           };
           statix = {
             command = lib.getExe pkgs.statix;
