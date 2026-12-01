@@ -59,6 +59,12 @@
     nssmdns4 = true;
     openFirewall = true;
   };
+  networking.extraHosts = ''
+    0.0.0.0 paradise-s1.battleye.com
+    0.0.0.0 master2.battleye.com
+    0.0.0.0 test-s1.battleye.com
+    0.0.0.0 paradiseenhanced-s1.battleye.com
+  '';
   services.tumbler.enable = true;
   services.pipewire = {
     enable = true;
@@ -107,6 +113,7 @@
   environment.systemPackages = with pkgs; [
     xwayland-satellite
     warehouse
+    bazaar
     krita
     signal-desktop
     btop-cuda

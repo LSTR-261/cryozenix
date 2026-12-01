@@ -28,7 +28,8 @@
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader.limine.enable = true;
-  boot.plymouth.enable = true;
+  # boot.plymouth.enable = true;
+  services.bootvine.enable = true;
 
   networking = {
     inherit hostName;
