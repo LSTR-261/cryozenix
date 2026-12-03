@@ -82,7 +82,7 @@ in
     enable = true;
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/porkbun@v0.3.1" ];
-      hash = "sha256-8DrezGjdIUq9tBvbK7UuVDeQPuzUdBsmIkI79YDCTOQ=";
+      hash = "sha256-YwOZ6e/k4kHk1b88MOejEr0Oa610ogeGPZc0QJxfek8=";
     };
     globalConfig = ''
       acme_dns porkbun {
@@ -134,6 +134,7 @@ in
     enable = true;
     host = "127.0.0.1";
     port = 6060;
+
     booksDir = "/srv/data/library";
   };
 
