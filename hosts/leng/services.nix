@@ -14,7 +14,6 @@ let
     music = "127.0.0.1:4533";
     git = "127.0.0.1:2598";
     docs = "127.0.0.1:1221";
-    library = "127.0.0.1:6060";
     tv = "127.0.0.1:8096";
     seerr = "127.0.0.1:5055";
     prowlarr = "127.0.0.1:9696";
@@ -56,7 +55,6 @@ in
     "d /srv/data/downloads 2775 lstr-261 media -"
     "d /srv/data/shared 2775 lstr-261 media -"
     "d /srv/data/audiobooks 2775 lstr-261 media -"
-    "d /srv/data/library 2775 grimmory media -"
     "d /srv/data/podcasts 2775 lstr-261 media -"
     "d /srv/data/movies 2775 lstr-261 media -"
     "d /srv/data/tv 2775 lstr-261 media -"
@@ -128,14 +126,6 @@ in
     enable = true;
     host = "127.0.0.1";
     port = 8000;
-  };
-
-  services.grimmory = {
-    enable = true;
-    host = "127.0.0.1";
-    port = 6060;
-
-    booksDir = "/srv/data/library";
   };
 
   services.vikunja = {
