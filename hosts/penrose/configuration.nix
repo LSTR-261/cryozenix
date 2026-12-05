@@ -14,7 +14,7 @@
   ];
   stylix.enable = true;
   stylix = {
-    # base16Scheme = "${pkgs.base16-schemes}/share/themes/black-metal-bathory.yaml";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/corduroy-dark.yaml";
     image = ../../assets/wp.png;
     polarity = "dark";
     cursor = {
@@ -23,7 +23,8 @@
       size = 24;
     };
     opacity = {
-      terminal = 0.67;
+      # terminal = 0.67;
+      terminal = 1.0;
     };
     icons = {
       enable = true;
@@ -122,9 +123,8 @@
     nautilus-python
     file-roller
     loupe
-    sushi
-    papers
-    # evince
+    # sushi
+    # papers
     ffmpegthumbnailer
     webp-pixbuf-loader
     mpv
