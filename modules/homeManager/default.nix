@@ -7,5 +7,6 @@
     flavor = "mocha";
     accent = "mauve";
     starship.enable = false;
+    cursors.enable = true;
   };
 }

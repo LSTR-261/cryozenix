@@ -16,6 +16,7 @@
     enable = true;
     flavor = "mocha";
     accent = "mauve";
+    cursors.enable = true;
   };
   /*
     stylix.enable = true;
@@ -55,6 +56,7 @@
       keyboard.layout = "eu";
     };
   };
+  programs.noctalia.enable = true;
   programs.niri.enable = true;
   programs.xwayland.enable = true;
   services.openssh.enable = true;
@@ -67,12 +69,6 @@
     nssmdns4 = true;
     openFirewall = true;
   };
-  networking.extraHosts = ''
-    0.0.0.0 paradise-s1.battleye.com
-    0.0.0.0 master2.battleye.com
-    0.0.0.0 test-s1.battleye.com
-    0.0.0.0 paradiseenhanced-s1.battleye.com
-  '';
   services.tumbler.enable = true;
   services.pipewire = {
     enable = true;
@@ -83,22 +79,13 @@
     # wireplumber.enable = true;
   };
   security.rtkit.enable = true;
-  services.hardware.openrgb = {
-    enable = true;
-    motherboard = "amd";
-  };
   programs.localsend = {
     enable = true;
     openFirewall = true;
   };
-  services.udev.packages = with pkgs; [
-    platformio-core.udev
-    openocd
-  ];
   programs.nix-ld.enable = true;
   programs.steam.enable = true;
   programs.gamemode.enable = true;
-  programs.noctalia.enable = true;
   programs.moonlight-qt.enable = true;
   programs.virt-manager.enable = true;
   programs.artcraft = {
@@ -130,8 +117,8 @@
     nautilus-python
     file-roller
     loupe
-    # sushi
-    # papers
+    sushi
+    papers
     ffmpegthumbnailer
     webp-pixbuf-loader
     mpv
@@ -141,22 +128,12 @@
     cabextract
     platformio
     clang-tools
-    solaar
-    piper
-    libratbag
-    hunspell
-    hunspellDicts.en_US
-    hunspellDicts.de_DE
     dotnet-sdk
     dotnet-runtime
     adwaita-icon-theme
     adwaita-icon-theme-legacy
     hicolor-icon-theme
   ];
-
-  hardware.logitech.wireless.enable = true;
-  services.ratbagd.enable = true;
-  programs.solaar.enable = true;
 
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";

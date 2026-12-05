@@ -19,6 +19,10 @@
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tinted-schemes = {
+      url = "github:tinted-theming/schemes";
+      flake = false;
+    };
     gj1118-helix = {
       url = "github:gj1118/helix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -50,10 +54,12 @@
       penrose = {
         users = [ "lstr-261" ];
         system = "x86_64-linux";
+        theme = "mona-lisa";
       };
       leng = {
         users = [ "lstr-261" ];
         system = "x86_64-linux";
+        theme = "mona-lisa";
       };
     };
   };

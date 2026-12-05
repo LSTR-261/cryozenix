@@ -67,6 +67,7 @@
     # Prevent Electron / Chromium / SDL games from dropping to buggy native wayland pipes
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
   };
+  hardware.logitech.wireless.enable = true;
   hardware.opentabletdriver.enable = true;
   environment.systemPackages = with pkgs; [
     opentabletdriver
