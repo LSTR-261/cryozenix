@@ -52,7 +52,7 @@
     sudo.execWheelOnly = true;
   };
 
-  stylix.enable = true;
+  # stylix.enable = true;
 
   hardware.graphics = {
     enable = true;

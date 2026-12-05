@@ -15,6 +15,6 @@ in
   home.file = lib.mapAttrs (name: dir: {
     source = config.lib.file.mkOutOfStoreSymlink "/srv/data/${dir}";
   }) links;
-  stylix.autoEnable = false;
+  # stylix.autoEnable = false;
   home.stateVersion = "26.05";
 }

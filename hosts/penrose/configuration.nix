@@ -12,34 +12,41 @@
     ../../modules/nixos/btrfs.nix
     inputs.artcraft.nixosModules.default
   ];
-  stylix.enable = true;
-  stylix = {
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/corduroy-dark.yaml";
-    image = ../../assets/wp.png;
-    polarity = "dark";
-    cursor = {
-      package = pkgs.capitaine-cursors-themed;
-      name = "Capitaine Cursors (Gruvbox)";
-      size = 24;
-    };
-    opacity = {
-      # terminal = 0.67;
-      terminal = 1.0;
-    };
-    icons = {
-      enable = true;
-      package = pkgs.morewaita-icon-theme;
-      dark = "MoreWaita";
-      light = "MoreWaita";
-    };
-    fonts = {
-      monospace.name = "Maple Mono NF";
-      monospace.package = pkgs.maple-mono.NF;
-      serif = config.stylix.fonts.monospace;
-      sansSerif = config.stylix.fonts.monospace;
-      emoji = config.stylix.fonts.monospace;
-    };
+  catppuccin = {
+    enable = true;
+    flavor = "mocha";
+    accent = "mauve";
   };
+  /*
+    stylix.enable = true;
+    stylix = {
+      base16Scheme = "${pkgs.base16-schemes}/share/themes/corduroy-dark.yaml";
+      image = ../../assets/wp.png;
+      polarity = "dark";
+      cursor = {
+        package = pkgs.capitaine-cursors-themed;
+        name = "Capitaine Cursors (Gruvbox)";
+        size = 24;
+      };
+      opacity = {
+        # terminal = 0.67;
+        terminal = 1.0;
+      };
+      icons = {
+        enable = true;
+        package = pkgs.morewaita-icon-theme;
+        dark = "MoreWaita";
+        light = "MoreWaita";
+      };
+      fonts = {
+        monospace.name = "Maple Mono NF";
+        monospace.package = pkgs.maple-mono.NF;
+        serif = config.stylix.fonts.monospace;
+        sansSerif = config.stylix.fonts.monospace;
+        emoji = config.stylix.fonts.monospace;
+      };
+    };
+  */
   programs.nh.enable = true;
   services.displayManager.noctalia-greeter = {
     enable = true;

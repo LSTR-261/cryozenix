@@ -22,7 +22,8 @@ in
           "${self}/hosts/${hostName}/configuration.nix"
           "${self}/modules/nixos"
           inputs.disko.nixosModules.disko
-          inputs.stylix.nixosModules.stylix
+          # inputs.stylix.nixosModules.stylix
+          inputs.catppuccin.nixosModules.catppuccin
           inputs.home-manager.nixosModules.home-manager
           {
             imports = map (u: "${self}/users/${u}") users;
@@ -37,6 +38,7 @@ in
                   "${self}/users/${userName}/home.nix"
                   "${self}/hosts/${hostName}/home.nix"
                   "${self}/modules/homeManager"
+                  inputs.catppuccin.homeModules.catppuccin
                 ];
                 home.username = lib.mkDefault userName;
                 home.homeDirectory = lib.mkDefault "/home/${userName}";

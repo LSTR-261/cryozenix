@@ -25,19 +25,21 @@
     "ntfs"
   ];
   services.udisks2.enable = true;
-  stylix.enable = true;
-  stylix = {
-    autoEnable = false;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/uwunicorn.yaml"; # black-metal-bathory
-    polarity = "dark";
-    targets = {
-      console.enable = true;
-      glance.enable = true;
-      kmscon.enable = true;
-      limine.enable = true;
-      plymouth.enable = true;
+  /*
+    stylix.enable = true;
+    stylix = {
+      autoEnable = false;
+      base16Scheme = "${pkgs.base16-schemes}/share/themes/uwunicorn.yaml"; # black-metal-bathory
+      polarity = "dark";
+      targets = {
+        console.enable = true;
+        glance.enable = true;
+        kmscon.enable = true;
+        limine.enable = true;
+        plymouth.enable = true;
+      };
     };
-  };
+  */
   programs.nh.enable = true;
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = false;
