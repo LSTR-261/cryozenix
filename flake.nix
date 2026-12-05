@@ -11,17 +11,9 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # stylix = {
-    #   url = "github:nix-community/stylix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
-    catppuccin = {
-      url = "github:catppuccin/nix";
+    cryostylix = {
+      url = "git+https://git.lstr-261.eu/lstr-261/cryostylix.git";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    tinted-schemes = {
-      url = "github:tinted-theming/schemes";
-      flake = false;
     };
     gj1118-helix = {
       url = "github:gj1118/helix";
@@ -54,7 +46,7 @@
       penrose = {
         users = [ "lstr-261" ];
         system = "x86_64-linux";
-        theme = "mona-lisa";
+        theme = "black-metal-bathory";
       };
       leng = {
         users = [ "lstr-261" ];

@@ -43,7 +43,7 @@ in
         nfu = "nix flake update";
         nfc = "nix flake check";
         s = "agenix -e";
-        u = "nix flake update nixpkgs home-manager stylix";
+        u = "nix flake update nixpkgs home-manager";
         d = "sudo xh --pretty all -d";
         pc = "podman compose";
         v = "sudo virsh";
@@ -201,15 +201,15 @@ in
       };
     };
   };
-  /*
-    stylix.targets = {
-      starship.enable = false;
-      fish.enable = true;
-      bat.enable = true;
-      btop.enable = true;
-      helix.enable = true;
-      lazygit.enable = true;
-      yazi.enable = true;
-    };
-  */
+
+  # stylix.targets = {
+  #   starship.enable = false;
+  #   fish.enable = true;
+  #   bat.enable = true;
+  #   btop.enable = true;
+  #   helix.enable = true;
+  #   lazygit.enable = true;
+  #   yazi.enable = true;
+  # };
+
 }

@@ -2,11 +2,11 @@
   # home.sessionVariables = {
   #   NH_FLAKE = ".config/nixos-config";
   # };
-  catppuccin = {
+  cryostylix = {
     enable = true;
-    flavor = "mocha";
-    accent = "mauve";
-    starship.enable = false;
-    cursors.enable = true;
+    targets.gtk.enable = true;
+    targets.qt.enable = true;
   };
+  gtk.enable = true;
+  qt.enable = true;
 }

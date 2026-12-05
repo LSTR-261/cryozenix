@@ -12,42 +12,51 @@
     ../../modules/nixos/btrfs.nix
     inputs.artcraft.nixosModules.default
   ];
-  catppuccin = {
-    enable = true;
-    flavor = "mocha";
-    accent = "mauve";
-    cursors.enable = true;
-  };
-  /*
-    stylix.enable = true;
-    stylix = {
-      base16Scheme = "${pkgs.base16-schemes}/share/themes/corduroy-dark.yaml";
-      image = ../../assets/wp.png;
-      polarity = "dark";
-      cursor = {
-        package = pkgs.capitaine-cursors-themed;
-        name = "Capitaine Cursors (Gruvbox)";
-        size = 24;
+
+  #   fonts = {
+  #     monospace.name = "Maple Mono NF";
+  #     monospace.package = pkgs.maple-mono.NF;
+  #     serif = config.stylix.fonts.monospace;
+  #     sansSerif = config.stylix.fonts.monospace;
+  #     emoji = config.stylix.fonts.monospace;
+  #   };
+  # };
+  cryostylix = {
+    fonts = {
+      serif = {
+        package = pkgs.libertinus;
+        name = "Libertinus Serif";
       };
-      opacity = {
-        # terminal = 0.67;
-        terminal = 1.0;
+      sansSerif = {
+        package = pkgs.inter;
+        name = "Inter";
       };
-      icons = {
-        enable = true;
-        package = pkgs.morewaita-icon-theme;
-        dark = "MoreWaita";
-        light = "MoreWaita";
+      monospace = {
+        package = pkgs.maple-mono.NF;
+        name = "Maple Mono NF";
       };
-      fonts = {
-        monospace.name = "Maple Mono NF";
-        monospace.package = pkgs.maple-mono.NF;
-        serif = config.stylix.fonts.monospace;
-        sansSerif = config.stylix.fonts.monospace;
-        emoji = config.stylix.fonts.monospace;
+      emoji = {
+        package = pkgs.noto-fonts-color-emoji;
+        name = "Noto Color Emoji";
+      };
+      sizes = {
+        applications = 11;
+        terminal = 12;
       };
     };
-  */
+
+    cursors = {
+      package = pkgs.capitaine-cursors-themed;
+      name = "Capitaine Cursors (Gruvbox)";
+      size = 24;
+    };
+
+    icons = {
+      package = pkgs.morewaita-icon-theme;
+      name = "MoreWaita";
+    };
+  };
+
   programs.nh.enable = true;
   services.displayManager.noctalia-greeter = {
     enable = true;

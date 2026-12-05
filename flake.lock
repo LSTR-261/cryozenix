@@ -40,26 +40,6 @@
         "type": "github"
       }
     },
-    "catppuccin": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796392436,
-        "narHash": "sha256-nsdqvA9bfTGSHRV2ixXHzflDCsug/g5JobtidNYRNg4=",
-        "owner": "catppuccin",
-        "repo": "nix",
-        "rev": "03f1745409304d845eb408645d815c5469ad9939",
-        "type": "github"
-      },
-      "original": {
-        "owner": "catppuccin",
-        "repo": "nix",
-        "type": "github"
-      }
-    },
     "copyparty": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -68,17 +48,35 @@
         ]
       },
       "locked": {
-        "lastModified": 1795982659,
-        "narHash": "sha256-fiweQfHqwEaYXDzVtqWlgJr08HDGGCfXBIAYXijB4L8=",
+        "lastModified": 1796425312,
+        "narHash": "sha256-N//xK8HsSQQ587+3cSwtUX4ZqjUrvrR32EP4xPX+72k=",
         "owner": "9001",
         "repo": "copyparty",
-        "rev": "a0a2d5211d7196c5fdc485a58b3e4fb94aa0b177",
+        "rev": "b12efdf2a424cecaecb9e6a4e140c9ac046a37f1",
         "type": "github"
       },
       "original": {
         "owner": "9001",
         "repo": "copyparty",
         "type": "github"
+      }
+    },
+    "cryostylix": {
+      "inputs": {
+        "tinted-schemes": "tinted-schemes"
+      },
+      "locked": {
+        "lastModified": 1796489149,
+        "narHash": "sha256-CksQGwba3eFeix9ZcCmoCnRPmK/XjVerjagqTRCP2AM=",
+        "ref": "refs/heads/main",
+        "rev": "58b192c21167f4aef3560732bad697e53ac6ef39",
+        "revCount": 11,
+        "type": "git",
+        "url": "https://git.lstr-261.eu/lstr-261/cryostylix.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.lstr-261.eu/lstr-261/cryostylix.git"
       }
     },
     "disko": {
@@ -144,11 +142,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796401240,
-        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
+        "lastModified": 1796442876,
+        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
+        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
         "type": "github"
       },
       "original": {
@@ -195,13 +193,12 @@
       "inputs": {
         "agenix": "agenix",
         "artcraft": "artcraft",
-        "catppuccin": "catppuccin",
         "copyparty": "copyparty",
+        "cryostylix": "cryostylix",
         "disko": "disko",
         "gj1118-helix": "gj1118-helix",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "tinted-schemes": "tinted-schemes",
         "zen-browser": "zen-browser"
       }
     },
@@ -250,11 +247,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796363145,
-        "narHash": "sha256-rYZ4KHkH0lZ2DwjIs4u0PXpBbghWrs7CzouBMz5zQ/Q=",
+        "lastModified": 1796479291,
+        "narHash": "sha256-u4K3BfcUDKU9kZ8fL6lgEj3YVIqy2uNmM6fTtTcSadI=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "14997099cea2696c3b2e7a986e48f562739cf07a",
+        "rev": "7d5b10c853b2c3e9ee06e9fcaa3ba60a4941b8e3",
         "type": "github"
       },
       "original": {
