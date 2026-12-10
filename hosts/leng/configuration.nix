@@ -9,6 +9,7 @@
     ./disko.nix
     ./hardware.nix
     ./services.nix
+    ../../modules/nixos/sierpinski-builder.nix
     inputs.agenix.nixosModules.default
     inputs.copyparty.nixosModules.default
   ];
