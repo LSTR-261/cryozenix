@@ -15,6 +15,7 @@ let
     git = "127.0.0.1:2598";
     bin = "127.0.0.1:9486";
     docs = "127.0.0.1:1221";
+    pdf = "127.0.0.1:8275";
     recipes = "127.0.0.1:9080";
     tv = "127.0.0.1:8096";
     seerr = "127.0.0.1:5055";
@@ -135,6 +136,16 @@ in
     frontendScheme = "https";
     frontendHostname = "tasks.lstr-261.eu";
     # Defaults to SQLite; PostgreSQL can also be configured via settings
+  };
+
+  services.stirling-pdf = {
+    enable = true;
+    environment = {
+      INSTALL_BOOK_AND_ADVANCED_HTML_OPS = true;
+      DISABLE_ADDITIONAL_FEATURES = false;
+      SERVER_HOST = "127.0.0.1";
+      SERVER_PORT = 8275;
+    };
   };
 
   services.microbin = {

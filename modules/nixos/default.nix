@@ -29,6 +29,10 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader.limine.enable = true;
   # boot.plymouth.enable = true;
+  services.kmscon = {
+    enable = true;
+    config.hwaccel = true;
+  };
   services.bootvine.enable = true;
 
   networking = {
