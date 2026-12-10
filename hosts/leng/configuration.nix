@@ -54,8 +54,8 @@
     trustedInterfaces = [ "wt0" ];
     allowedTCPPorts = [
       22
-      # 80
-      # 443
+      80
+      443
     ];
     allowedUDPPorts = [
       9
@@ -82,6 +82,25 @@
   users.users.lstr-261.autoSubUidGidRange = true;
   users.users.lstr-261.linger = true;
 
+  fonts.packages = with pkgs; [
+    inter
+    lato
+    montserrat
+    fira-sans
+    fira-math
+    fira-code
+    ibm-plex
+    lora
+    source-sans
+    source-serif
+    liberation_ttf
+    carlito
+    caladea
+    noto-fonts
+    noto-fonts-color-emoji
+    libertinus
+    newcomputermodern
+  ];
   environment.systemPackages = with pkgs; [
     btop-rocm
     podman-compose

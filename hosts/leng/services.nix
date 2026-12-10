@@ -13,7 +13,9 @@ let
     audio = "127.0.0.1:8000";
     music = "127.0.0.1:4533";
     git = "127.0.0.1:2598";
+    bin = "127.0.0.1:9486";
     docs = "127.0.0.1:1221";
+    recipes = "127.0.0.1:9080";
     tv = "127.0.0.1:8096";
     seerr = "127.0.0.1:5055";
     prowlarr = "127.0.0.1:9696";
@@ -135,6 +137,12 @@ in
     # Defaults to SQLite; PostgreSQL can also be configured via settings
   };
 
+  services.microbin = {
+    enable = true;
+    settings.MICROBIN_BIND = "127.0.0.1";
+    settings.MICROBIN_PORT = 9486;
+  };
+
   services.navidrome = {
     enable = true;
     settings = {
@@ -150,7 +158,7 @@ in
       DOMAIN = "https://vault.lstr-261.eu";
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = 8222;
-      SIGNUPS_ALLOWED = false;
+      SIGNUPS_ALLOWED = true;
       ROCKET_LOG = "critical";
     };
   };
@@ -199,6 +207,16 @@ in
 
   services.jellyfin = {
     enable = true;
+  };
+  services.mealie = {
+    enable = true;
+    port = 9000;
+    listenAddress = "127.0.0.1";
+    settings = {
+      BASE_URL = "https://recipes.lstr-261.eu";
+      ALLOW_SIGNUP = "true";
+      DB_ENGINE = "sqlite";
+    };
   };
   # services.seerr = {
   #   enable = true;
