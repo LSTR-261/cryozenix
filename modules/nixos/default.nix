@@ -50,6 +50,7 @@
   programs.nh.enable = true;
   programs.nh.flake = ".config/nixos-config";
   programs.nix-ld.enable = true;
+  programs.dconf.enable = true;
 
   security = {
     polkit.enable = true;
