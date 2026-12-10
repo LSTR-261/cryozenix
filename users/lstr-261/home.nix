@@ -201,15 +201,4 @@ in
       };
     };
   };
-
-  # stylix.targets = {
-  #   starship.enable = false;
-  #   fish.enable = true;
-  #   bat.enable = true;
-  #   btop.enable = true;
-  #   helix.enable = true;
-  #   lazygit.enable = true;
-  #   yazi.enable = true;
-  # };
-
 }

@@ -11,14 +11,11 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    cryostylix = {
-      url = "git+https://git.lstr-261.eu/lstr-261/cryostylix.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     gj1118-helix = {
       url = "github:gj1118/helix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    cryostylix.url = "git+https://git.lstr-261.eu/lstr-261/cryostylix.git";
 
     # Desktop
     zen-browser = {
@@ -46,7 +43,7 @@
       penrose = {
         users = [ "lstr-261" ];
         system = "x86_64-linux";
-        theme = "black-metal-bathory";
+        theme = "vesper";
       };
       leng = {
         users = [ "lstr-261" ];

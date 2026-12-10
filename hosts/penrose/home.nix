@@ -10,7 +10,7 @@
     inputs.zen-browser.homeModules.default
   ];
   home.packages = with pkgs; [
-    # musescore
+    musescore
     eden
     ryubing
     cemu
@@ -20,7 +20,7 @@
     wineWow64Packages.staging
   ];
   programs.brave-origin.enable = true;
-  # stylix.targets.zen-browser.profileNames = [ "default" ]; # or your zen profile name
+  programs.qutebrowser.enable = true;
   programs.zen-browser = {
     enable = true;
     profiles.default.extensions.force = true;
@@ -69,12 +69,12 @@
   };
   programs.prismlauncher.enable = true;
   programs.spotify-player.enable = true;
-  # stylix.targets.spotify-player.enable = false;
   programs.alacritty.enable = true;
   programs.alacritty = {
     settings = {
       window = {
         dynamic_padding = true;
+        opacity = 0.8;
       };
     };
   };

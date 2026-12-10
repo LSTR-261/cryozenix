@@ -128,9 +128,10 @@
     loupe
     sushi
     papers
+    cine
     ffmpegthumbnailer
     webp-pixbuf-loader
-    mpv
+    jellyfin-mpv-shim
     glfw
     wineWow64Packages.stable
     winetricks
