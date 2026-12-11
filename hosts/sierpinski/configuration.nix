@@ -51,7 +51,8 @@
 
   # ── Packages ───────────────────────────────────────────────
   environment.systemPackages = with pkgs; [
-    (blender.override { cudaSupport = true; })
+    # (blender.override { cudaSupport = true; })
+    blender
     btop-cuda
     ethtool
     ffmpeg-full

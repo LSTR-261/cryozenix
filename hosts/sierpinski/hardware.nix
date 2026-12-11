@@ -53,7 +53,7 @@
     nvidiaSettings = false;
     nvidiaPersistenced = true; # Keeps T4 initialized in low-power P8 idle state (~10W)
     powerManagement.enable = false;
-    package = config.boot.kernelPackages.nvidiaPackages.production;
+    # package = config.boot.kernelPackages.nvidiaPackages.production;
   };
   hardware.nvidia-container-toolkit.enable = true;
 
