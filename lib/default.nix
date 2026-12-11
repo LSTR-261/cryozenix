@@ -30,7 +30,13 @@ in
             };
           })
           {
-            imports = map (u: "${self}/users/${u}") users;
+            imports = map (
+              u:
+              let
+                userFile = "${self}/users/${u}/user.nix";
+              in
+              if builtins.pathExists userFile then userFile else "${self}/users/${u}"
+            ) users;
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;

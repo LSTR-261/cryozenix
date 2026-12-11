@@ -143,6 +143,10 @@ run_cmd() {
   fi
 }
 
+# Load new-host wizard & template generator
+# shellcheck source=templates/wizard.sh
+source "$FLAKE_DIR/templates/wizard.sh"
+
 # ── Step 1: Pre-flight Checks ─────────────────────────────────
 
 preflight_checks() {
@@ -222,7 +226,20 @@ inspect_host_disko() {
 }
 
 pick_host() {
-  step_header "2" "Select Host Configuration"
+  step_header "2" "Host Configuration"
+
+  local mode_choice
+  mode_choice=$(gum choose \
+    --header "What would you like to do?" \
+    --cursor.foreground "$C_PRIMARY" \
+    --selected.foreground "$C_ACCENT" \
+    "Install an existing host" \
+    "Configure a new host") || die "Aborted."
+
+  if [[ "$mode_choice" == "Configure a new host" ]]; then
+    run_new_host_wizard
+    return
+  fi
 
   local hosts_dir="$FLAKE_DIR/hosts"
   local entries=()
@@ -310,7 +327,7 @@ resolve_disk_by_id() {
 }
 
 update_disko_device() {
-  if [[ "$DISKO_MODE" == "none" || ! -f "$DISKO_FILE" ]]; then
+  if [[ "$DISKO_MODE" == "none" || "$DISKO_MODE" == "generated" || ! -f "$DISKO_FILE" ]]; then
     return
   fi
 
@@ -409,14 +426,39 @@ show_summary() {
   fi
 
   local card
-  card="$(printf '%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s' \
-    "Mode:"       "$mode_label" \
-    "Host:"       "$HOST" \
-    "Boot Mode:"  "$BOOT_MODE" \
-    "Disk:"       "${DISK_FULL:-n/a}" \
-    "Disk by-id:" "${DISK_BY_ID:-n/a}" \
-    "Disko:"      "$disko_label" \
-    "Flake:"      "$FLAKE_DIR#$HOST")"
+  if $IS_NEW_HOST; then
+    local desktop_label="none (headless server)"
+    if [[ "$NEW_HOST_DESKTOP_TYPE" == "de" ]]; then
+      desktop_label="$NEW_HOST_DESKTOP (DE)"
+    elif [[ "$NEW_HOST_DESKTOP_TYPE" == "wm" ]]; then
+      desktop_label="$NEW_HOST_DESKTOP (WM, shell: $NEW_HOST_WM_SHELL)"
+    fi
+
+    card="$(printf '%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s' \
+      "Mode:"       "$mode_label" \
+      "Host:"       "$HOST (NEW)" \
+      "Users:"      "${HOST_USERS[*]}" \
+      "Theme:"      "$NEW_HOST_THEME" \
+      "Mono Font:"  "${NEW_HOST_MONO_NAME:-default}" \
+      "Timezone:"   "$NEW_HOST_TIMEZONE" \
+      "Locale:"     "$NEW_HOST_LOCALE" \
+      "Keyboard:"   "$NEW_HOST_KB_LAYOUT" \
+      "Desktop:"    "$desktop_label" \
+      "Filesystem:" "$NEW_HOST_FS" \
+      "Boot Mode:"  "$BOOT_MODE" \
+      "Disk:"       "${DISK_FULL:-n/a}" \
+      "Disk by-id:" "${DISK_BY_ID:-n/a}" \
+      "Flake:"      "$FLAKE_DIR#$HOST")"
+  else
+    card="$(printf '%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s\n%-13s %s' \
+      "Mode:"       "$mode_label" \
+      "Host:"       "$HOST" \
+      "Boot Mode:"  "$BOOT_MODE" \
+      "Disk:"       "${DISK_FULL:-n/a}" \
+      "Disk by-id:" "${DISK_BY_ID:-n/a}" \
+      "Disko:"      "$disko_label" \
+      "Flake:"      "$FLAKE_DIR#$HOST")"
+  fi
 
   gum style \
     --border double \
@@ -474,10 +516,32 @@ run_disko() {
   fi
 }
 
-# ── Step 6: NixOS Installation ────────────────────────────────
+# ── Step 6: Hardware Configuration & NixOS Installation ───────
+
+generate_hardware_config() {
+  local hw_file="$FLAKE_DIR/hosts/$HOST/hardware-configuration.nix"
+  if ! $IS_NEW_HOST && [[ ! -f "$hw_file" ]]; then
+    return 0
+  fi
+
+  info "Generating hardware configuration for '$HOST'..."
+  if $DRY_RUN; then
+    gum style --foreground "$C_MUTED" \
+      "  [dry-run] ${SUDO:+$SUDO }nixos-generate-config --no-filesystems --root /mnt --show-hardware-config > $hw_file"
+    return 0
+  fi
+
+  local tmp_hw
+  tmp_hw="$(mktemp)"
+  ${SUDO:+$SUDO} nixos-generate-config --no-filesystems --root /mnt --show-hardware-config > "$tmp_hw"
+  mv "$tmp_hw" "$hw_file"
+  ok "Generated hosts/$HOST/hardware-configuration.nix"
+}
 
 run_install() {
   step_header "6" "Install NixOS"
+
+  generate_hardware_config
 
   info "Running nixos-install for flake: $FLAKE_DIR#$HOST"
   echo ""
@@ -493,6 +557,10 @@ run_install() {
 # ── Step 7: Copy Config Repo to Configured Users ──────────────
 
 resolve_host_users() {
+  if $IS_NEW_HOST && [[ ${#HOST_USERS[@]} -gt 0 ]]; then
+    return
+  fi
+
   HOST_USERS=()
 
   local eval_users=""
@@ -508,12 +576,64 @@ resolve_host_users() {
     return
   fi
 
-  # Fallback: scan users/*/default.nix if flake eval wasn't available
+  # Fallback: scan users/*/default.nix or user.nix if flake eval wasn't available
   if [[ -d "$FLAKE_DIR/users" ]]; then
     for userdir in "$FLAKE_DIR/users"/*/; do
-      [[ -f "$userdir/default.nix" ]] || continue
+      [[ -f "$userdir/default.nix" || -f "$userdir/user.nix" ]] || continue
       HOST_USERS+=("$(basename "$userdir")")
     done
+  fi
+}
+
+prune_repo_to_host() {
+  local repo_dir="$1"
+
+  if $DRY_RUN; then
+    gum style --foreground "$C_MUTED" \
+      "  [dry-run] Prune $repo_dir to keep only host '$HOST' and users (${HOST_USERS[*]})"
+    return 0
+  fi
+
+  # Remove other host directories
+  for dir in "$repo_dir"/hosts/*/; do
+    [[ -d "$dir" ]] || continue
+    local h
+    h="$(basename "$dir")"
+    if [[ "$h" != "$HOST" ]]; then
+      ${SUDO:+$SUDO} rm -rf "$dir"
+    fi
+  done
+
+  # Remove other user directories
+  for dir in "$repo_dir"/users/*/; do
+    [[ -d "$dir" ]] || continue
+    local u keep=false
+    u="$(basename "$dir")"
+    for allowed in "${HOST_USERS[@]}"; do
+      [[ "$u" == "$allowed" ]] && keep=true && break
+    done
+    if ! $keep; then
+      ${SUDO:+$SUDO} rm -rf "$dir"
+    fi
+  done
+
+  # Prune other host blocks from flake.nix
+  local flake_file="$repo_dir/flake.nix"
+  if [[ -f "$flake_file" ]]; then
+    local tmp_flake
+    tmp_flake="$(mktemp)"
+    awk -v keep="$HOST" '
+      /loadHosts \{/ { in_hosts = 1; print; next }
+      in_hosts && /^    \};/ { in_hosts = 0; print; next }
+      in_hosts && !skip && /^      [A-Za-z0-9_-]+ = \{/ {
+        name = $1
+        if (name != keep) { skip = 1; next }
+      }
+      skip && /^      \};/ { skip = 0; next }
+      !skip { print }
+    ' "$flake_file" > "$tmp_flake"
+    ${SUDO:+$SUDO} cp "$tmp_flake" "$flake_file"
+    rm -f "$tmp_flake"
   fi
 }
 
@@ -530,6 +650,13 @@ copy_config_to_users() {
 
   ok "Configured users: ${HOST_USERS[*]}"
 
+  local prune_others=false
+  echo ""
+  if gum confirm --default=false \
+    "Remove other hosts & users from the copied config (keep only '$HOST' and '${HOST_USERS[*]}')?"; then
+    prune_others=true
+  fi
+
   for user in "${HOST_USERS[@]}"; do
     local target_config_dir="/mnt/home/$user/.config"
     local target_repo_dir="$target_config_dir/nixos-config"
@@ -537,6 +664,12 @@ copy_config_to_users() {
     info "Copying repo to /home/$user/.config/nixos-config..."
     run_cmd ${SUDO:+$SUDO} mkdir -p "$target_repo_dir"
     run_cmd ${SUDO:+$SUDO} cp -a "$FLAKE_DIR/." "$target_repo_dir/"
+
+    if $prune_others; then
+      prune_repo_to_host "$target_repo_dir"
+      ok "Pruned other hosts & users from /home/$user/.config/nixos-config"
+    fi
+
     run_cmd ${SUDO:+$SUDO} nixos-enter --root /mnt -- \
       bash -c "chown -R '$user':\$(id -gn '$user') '/home/$user/.config'"
 
@@ -626,6 +759,7 @@ main() {
   pick_host
   pick_disk
   show_summary
+  generate_new_host_files
   run_disko
   run_install
   copy_config_to_users
