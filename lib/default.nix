@@ -7,13 +7,9 @@ let
     # Map { LinkName = "subdir"; } -> home.file out-of-store symlinks under baseDir
     mkDataLinks =
       config: baseDir: links:
-      lib.mapAttrs (
-        _: dir: {
-          source = config.lib.file.mkOutOfStoreSymlink (
-            if dir == "" then baseDir else "${baseDir}/${dir}"
-          );
-        }
-      ) links;
+      lib.mapAttrs (_: dir: {
+        source = config.lib.file.mkOutOfStoreSymlink (if dir == "" then baseDir else "${baseDir}/${dir}");
+      }) links;
   };
 in
 {
@@ -51,13 +47,7 @@ in
             };
           })
           {
-            imports = map (
-              u:
-              let
-                userFile = "${self}/users/${u}/user.nix";
-              in
-              if builtins.pathExists userFile then userFile else "${self}/users/${u}"
-            ) users;
+            imports = map (u: "${self}/users/${u}") users;
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;

@@ -27,7 +27,6 @@ let
     recipes = "127.0.0.1:9080";
     seerr = "127.0.0.1:5055";
     sonarr = "127.0.0.1:8989";
-    tasks = "127.0.0.1:3456";
     tv = "127.0.0.1:8096";
     vault = "127.0.0.1:8222";
   };
@@ -261,11 +260,5 @@ in
       SIGNUPS_ALLOWED = true;
       ROCKET_LOG = "critical";
     };
-  };
-
-  services.vikunja = {
-    enable = true;
-    frontendScheme = "https";
-    frontendHostname = "tasks.lstr-261.eu";
   };
 }
