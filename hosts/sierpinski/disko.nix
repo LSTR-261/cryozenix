@@ -2,7 +2,7 @@
   disko.devices = {
     disk.main = {
       type = "disk";
-      device = "/dev/nvme0n1";
+      device = "/dev/disk/by-id/nvme-Micron_7450_MTFDKBG1T9TFR_2232443B4B68";
       content = {
         type = "gpt";
         partitions = {
