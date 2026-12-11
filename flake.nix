@@ -48,7 +48,12 @@
       leng = {
         users = [ "lstr-261" ];
         system = "x86_64-linux";
-        theme = "mona-lisa";
+        theme = "rose-pine";
+      };
+      sierpinski = {
+        users = [ "lstr-261" ];
+        system = "x86_64-linux";
+        theme = "black-metal-bathory";
       };
     };
   };

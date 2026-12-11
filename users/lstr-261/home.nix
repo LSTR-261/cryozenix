@@ -9,10 +9,38 @@
 let
   flakePath = "${config.home.homeDirectory}/.config/nixos-config";
   flakeExpr = "(builtins.getFlake \"${flakePath}\").nixosConfigurations.${hostName}";
+
+  sierpinskiWake = pkgs.writeShellApplication {
+    name = "sierpinski-wake";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.iproute2
+      pkgs.gnugrep
+      pkgs.gawk
+      pkgs.wakeonlan
+      pkgs.netcat
+      pkgs.libnotify
+    ];
+    text = builtins.readFile ./scripts/sierpinski-wake.sh;
+  };
+
+  sierpinskiStatus = pkgs.writeShellApplication {
+    name = "sierpinski-status";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.iproute2
+      pkgs.gawk
+      pkgs.netcat
+      pkgs.openssh
+    ];
+    text = builtins.readFile ./scripts/sierpinski-status.sh;
+  };
 in
 {
   home.packages = with pkgs; [
     lean4
+    sierpinskiWake
+    sierpinskiStatus
   ];
   programs = {
     atuin.enable = true;
@@ -48,6 +76,21 @@ in
         pc = "podman compose";
         v = "sudo virsh";
         zzz = "sudo systemctl suspend";
+
+        # Sierpinski (10.200.4.198) burst compute server
+        sp = "ssh sierpinski";
+        spm = "mosh sierpinski";
+        spw = "sierpinski-wake";
+        sps = "sierpinski-status";
+        sptop = "ssh -t sierpinski btop";
+        spgpu = "ssh sierpinski nvidia-smi";
+        spoff = "ssh -t sierpinski sudo systemctl poweroff";
+        spk = "ssh -t sierpinski sudo systemctl kexec";
+        sprb = "nh os switch -H sierpinski --target-host lstr-261@sierpinski --build-host lstr-261@sierpinski";
+        rbs = "nh os switch --build-host lstr-261@sierpinski";
+        sphold = "systemd-inhibit --what=shutdown --why='Manual job'";
+        sppush = "rsync -avhP ./ sierpinski:/srv/data/workspace/";
+        sppull = "rsync -avhP sierpinski:/srv/data/renders/ ./";
       };
     };
     helix = {

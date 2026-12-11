@@ -10,6 +10,7 @@
     ./hardware.nix
     ./disko.nix
     ../../modules/nixos/btrfs.nix
+    ../../modules/nixos/sierpinski-builder.nix
     inputs.artcraft.nixosModules.default
   ];
 

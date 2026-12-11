@@ -1,4 +1,5 @@
-{
+{ lib, ... }:
+lib.mkDefault {
   # home.sessionVariables = {
   #   NH_FLAKE = ".config/nixos-config";
   # };
