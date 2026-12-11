@@ -1,7 +1,4 @@
-{
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 {
   imports = [
     ./disko.nix
@@ -9,11 +6,12 @@
     ./services.nix
   ];
 
-  # Override modules/nixos/default.nix defaults for an ephemeral LAN-only headless compute server
+  # ── Headless Server Overrides ──────────────────────────────
   services.netbird.enable = false;
   services.kmscon.enable = false; # Avoids BMC AST2500/Matrox 2D VGA hwaccel issues
   services.udisks2.enable = false;
 
+  # ── Networking, SSH & Wake-on-LAN ──────────────────────────
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
 
@@ -22,7 +20,7 @@
     ACTION=="add", SUBSYSTEM=="net", KERNEL=="en*|eth*", RUN+="${pkgs.ethtool}/bin/ethtool -s $name wol g"
   '';
 
-  # Assumes 10.200.4.198 via router DHCP reservation (or set static IP on the active NIC once known)
+  # Assumes 10.200.4.198 via router DHCP reservation
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
@@ -35,13 +33,13 @@
     ];
   };
 
-  # Local /srv/data owned & accessible directly by lstr-261
+  # ── Storage & Containers ───────────────────────────────────
   systemd.tmpfiles.rules = [
     "d /srv/data 0755 lstr-261 users -"
-    "d /srv/data/workspace 0755 lstr-261 users -"
-    "d /srv/data/shared 0755 lstr-261 users -"
-    "d /srv/data/renders 0755 lstr-261 users -"
     "d /srv/data/models 0755 lstr-261 users -"
+    "d /srv/data/renders 0755 lstr-261 users -"
+    "d /srv/data/shared 0755 lstr-261 users -"
+    "d /srv/data/workspace 0755 lstr-261 users -"
   ];
 
   virtualisation.podman = {
@@ -51,19 +49,16 @@
   };
   users.users.lstr-261.autoSubUidGidRange = true;
 
+  # ── Packages ───────────────────────────────────────────────
   environment.systemPackages = with pkgs; [
-    btop-cuda
     (blender.override { cudaSupport = true; })
-    ffmpeg-full
-    podman-compose
-    numactl
-    lm_sensors
+    btop-cuda
     ethtool
+    ffmpeg-full
+    lm_sensors
+    numactl
+    podman-compose
     rsync
     tmux
-    tldr
-    bat
   ];
-
-  system.stateVersion = "26.05";
 }

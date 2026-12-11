@@ -1,20 +1,13 @@
-{ lib, config, ... }:
-let
-  links = {
-    Music = "music";
-    Downloads = "downloads";
-    Documents = "documents";
-    Shared = "shared";
-    Audiobooks = "audiobooks";
-    Workspace = "workspace";
-    Movies = "movies";
-    TV = "tv";
-  };
-in
+{ config, myLib, ... }:
 {
-  home.file = lib.mapAttrs (name: dir: {
-    source = config.lib.file.mkOutOfStoreSymlink "/srv/data/${dir}";
-  }) links;
-
-  home.stateVersion = "26.05";
+  home.file = myLib.mkDataLinks config "/srv/data" {
+    Audiobooks = "audiobooks";
+    Documents = "documents";
+    Downloads = "downloads";
+    Movies = "movies";
+    Music = "music";
+    Shared = "shared";
+    TV = "tv";
+    Workspace = "workspace";
+  };
 }

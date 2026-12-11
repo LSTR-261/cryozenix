@@ -2,16 +2,37 @@
 let
   inherit (inputs.nixpkgs) lib;
   inherit (inputs) self;
+
+  myLib = {
+    # Map { LinkName = "subdir"; } -> home.file out-of-store symlinks under baseDir
+    mkDataLinks =
+      config: baseDir: links:
+      lib.mapAttrs (
+        _: dir: {
+          source = config.lib.file.mkOutOfStoreSymlink (
+            if dir == "" then baseDir else "${baseDir}/${dir}"
+          );
+        }
+      ) links;
+  };
 in
 {
+  inherit myLib;
+
   loadHosts =
     hosts:
     builtins.mapAttrs (
       hostName: cfg:
       let
         inherit (cfg) system users;
+        isHeadless = cfg.headless or false;
         specialArgs = {
-          inherit inputs hostName users;
+          inherit
+            inputs
+            hostName
+            users
+            myLib
+            ;
         }
         // cfg;
       in
@@ -48,6 +69,14 @@ in
                   "${self}/users/${userName}/home.nix"
                   "${self}/hosts/${hostName}/home.nix"
                   "${self}/modules/homeManager"
+                  (lib.mkIf isHeadless {
+                    cryostylix.targets = {
+                      gtk.enable = false;
+                      qt.enable = false;
+                    };
+                    gtk.enable = false;
+                    qt.enable = false;
+                  })
                 ];
                 home.username = lib.mkDefault userName;
                 home.homeDirectory = lib.mkDefault "/home/${userName}";

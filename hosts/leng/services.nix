@@ -5,31 +5,31 @@
   ...
 }:
 let
-  # Map subdomain -> upstream target for Caddy wildcard vhost
+  # Map subdomain -> upstream target for Caddy wildcard vhost (sorted)
   vhosts = {
-    glance = "127.0.0.1:5678";
-    immich = "127.0.0.1:2283";
-    vault = "127.0.0.1:8222";
-    audio = "127.0.0.1:8000";
-    music = "127.0.0.1:4533";
-    git = "127.0.0.1:2598";
-    bin = "127.0.0.1:9486";
-    docs = "127.0.0.1:1221";
-    pdf = "127.0.0.1:8275";
-    recipes = "127.0.0.1:9080";
-    tv = "127.0.0.1:8096";
-    seerr = "127.0.0.1:5055";
-    prowlarr = "127.0.0.1:9696";
-    radarr = "127.0.0.1:7878";
-    sonarr = "127.0.0.1:8989";
-    nzb = "127.0.0.1:8282";
-    files = "127.0.0.1:3923";
-    jupyter = "127.0.0.1:8888";
-    openhab = "10.200.4.25:8443";
-    tasks = "127.0.0.1:3456";
     advent = "127.0.0.1:8099";
     ai = "10.200.4.198:8080";
+    audio = "127.0.0.1:8000";
+    bin = "127.0.0.1:9486";
+    docs = "127.0.0.1:1221";
+    files = "127.0.0.1:3923";
+    git = "127.0.0.1:2598";
+    glance = "127.0.0.1:5678";
+    immich = "127.0.0.1:2283";
+    jupyter = "127.0.0.1:8888";
+    music = "127.0.0.1:4533";
+    nzb = "127.0.0.1:8282";
     ollama = "10.200.4.198:11434";
+    openhab = "10.200.4.25:8443";
+    pdf = "127.0.0.1:8275";
+    prowlarr = "127.0.0.1:9696";
+    radarr = "127.0.0.1:7878";
+    recipes = "127.0.0.1:9080";
+    seerr = "127.0.0.1:5055";
+    sonarr = "127.0.0.1:8989";
+    tasks = "127.0.0.1:3456";
+    tv = "127.0.0.1:8096";
+    vault = "127.0.0.1:8222";
   };
 
   mkProxyBlock = sub: target: ''
@@ -41,14 +41,16 @@ let
 in
 {
   imports = [ ./advent.nix ];
+
+  # ── Users, Groups & Directories ────────────────────────────
   users.groups.media.gid = 990;
   users.users =
     lib.genAttrs
       [
-        "navidrome"
         "audiobookshelf"
         "copyparty"
         "jellyfin"
+        "navidrome"
       ]
       (_: {
         extraGroups = [ "media" ];
@@ -56,24 +58,25 @@ in
 
   systemd.tmpfiles.rules = [
     "d /srv/data 0755 root root -"
-    "d /srv/data/music 2775 lstr-261 media -"
-    "d /srv/data/downloads 2775 lstr-261 media -"
-    "d /srv/data/shared 2775 lstr-261 media -"
     "d /srv/data/audiobooks 2775 lstr-261 media -"
-    "d /srv/data/podcasts 2775 lstr-261 media -"
-    "d /srv/data/movies 2775 lstr-261 media -"
-    "d /srv/data/tv 2775 lstr-261 media -"
     "d /srv/data/documents 0750 lstr-261 users -"
-    "d /srv/data/workspace 0755 lstr-261 users -"
-    "d /srv/data/immich 0750 immich immich -"
-    "d /srv/data/papra 0750 papra papra -"
+    "d /srv/data/downloads 2775 lstr-261 media -"
     "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
+    "d /srv/data/immich 0750 immich immich -"
+    "d /srv/data/movies 2775 lstr-261 media -"
+    "d /srv/data/music 2775 lstr-261 media -"
+    "d /srv/data/papra 0750 papra papra -"
+    "d /srv/data/podcasts 2775 lstr-261 media -"
+    "d /srv/data/shared 2775 lstr-261 media -"
+    "d /srv/data/tv 2775 lstr-261 media -"
+    "d /srv/data/workspace 0755 lstr-261 users -"
     "d /var/lib/decypharr 0775 lstr-261 media -"
     "d /mnt/decypharr 0775 lstr-261 media -"
   ];
+
+  # ── Secrets ────────────────────────────────────────────────
   age.secrets = {
     porkbun-env.file = ./secrets/porkbun-env.age;
-    # vaultwarden-env.file = ./secrets/vaultwarden-env.age;
     copyparty-pwd = {
       file = ./secrets/copyparty-pwd.age;
       owner = "copyparty";
@@ -81,6 +84,7 @@ in
     };
   };
 
+  # ── Reverse Proxy (Caddy) ──────────────────────────────────
   services.caddy = {
     enable = true;
     package = pkgs.caddy.withPlugins {
@@ -107,6 +111,39 @@ in
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
 
+  # ── Hosted Services (Alphabetical) ─────────────────────────
+  services.audiobookshelf = {
+    enable = true;
+    host = "127.0.0.1";
+    port = 8000;
+  };
+
+  services.copyparty = {
+    enable = true;
+    settings = {
+      i = "127.0.0.1";
+      p = [ 3923 ];
+    };
+    accounts.lstr-261.passwordFile = config.age.secrets.copyparty-pwd.path;
+    volumes."/shared" = {
+      path = "/srv/data/shared";
+      access.A = [ "lstr-261" ];
+    };
+  };
+
+  services.forgejo = {
+    enable = true;
+    package = pkgs.forgejo;
+    lfs.enable = true;
+    lfs.contentDir = "/srv/data/forgejo-lfs";
+    settings.server = {
+      HTTP_ADDR = "127.0.0.1";
+      HTTP_PORT = 2598;
+      DOMAIN = "git.lstr-261.eu";
+      ROOT_URL = "https://git.lstr-261.eu/";
+    };
+  };
+
   services.glance = {
     enable = true;
     settings = { };
@@ -127,149 +164,8 @@ in
     mediaLocation = "/srv/data/immich";
   };
 
-  services.audiobookshelf = {
-    enable = true;
-    host = "127.0.0.1";
-    port = 8000;
-  };
+  services.jellyfin.enable = true;
 
-  services.vikunja = {
-    enable = true;
-    frontendScheme = "https";
-    frontendHostname = "tasks.lstr-261.eu";
-    # Defaults to SQLite; PostgreSQL can also be configured via settings
-  };
-
-  services.stirling-pdf = {
-    enable = true;
-    environment = {
-      INSTALL_BOOK_AND_ADVANCED_HTML_OPS = true;
-      DISABLE_ADDITIONAL_FEATURES = false;
-      SERVER_HOST = "127.0.0.1";
-      SERVER_PORT = 8275;
-    };
-  };
-
-  services.microbin = {
-    enable = true;
-    settings.MICROBIN_BIND = "127.0.0.1";
-    settings.MICROBIN_PORT = 9486;
-  };
-
-  services.navidrome = {
-    enable = true;
-    settings = {
-      Address = "127.0.0.1";
-      Port = 4533;
-      MusicFolder = "/srv/data/music";
-    };
-  };
-
-  services.vaultwarden = {
-    enable = true;
-    config = {
-      DOMAIN = "https://vault.lstr-261.eu";
-      ROCKET_ADDRESS = "127.0.0.1";
-      ROCKET_PORT = 8222;
-      SIGNUPS_ALLOWED = true;
-      ROCKET_LOG = "critical";
-    };
-  };
-
-  services.forgejo = {
-    enable = true;
-    package = pkgs.forgejo;
-    lfs.enable = true;
-    lfs.contentDir = "/srv/data/forgejo-lfs";
-    settings = {
-      server = {
-        HTTP_ADDR = "127.0.0.1";
-        HTTP_PORT = 2598;
-        DOMAIN = "git.lstr-261.eu";
-        ROOT_URL = "https://git.lstr-261.eu/";
-      };
-    };
-  };
-
-  services.papra = {
-    enable = true;
-    environment = {
-      PORT = 1221;
-      HOST = "127.0.0.1";
-      STORAGE_LOCAL_ROOT_PATH = "/srv/data/papra";
-      APP_BASE_URL = "https://docs.lstr-261.eu";
-    };
-  };
-  systemd.services.papra.serviceConfig.ReadWritePaths = [ "/srv/data/papra" ];
-
-  services.copyparty = {
-    enable = true;
-    settings = {
-      i = "127.0.0.1";
-      p = [ 3923 ];
-      # hist = "/var/cache/copyparty";
-    };
-    accounts.lstr-261.passwordFile = config.age.secrets.copyparty-pwd.path;
-    volumes."/shared" = {
-      path = "/srv/data/shared";
-      access = {
-        A = [ "lstr-261" ];
-      };
-    };
-  };
-
-  services.jellyfin = {
-    enable = true;
-  };
-  services.mealie = {
-    enable = true;
-    port = 9000;
-    listenAddress = "127.0.0.1";
-    settings = {
-      BASE_URL = "https://recipes.lstr-261.eu";
-      ALLOW_SIGNUP = "true";
-      DB_ENGINE = "sqlite";
-    };
-  };
-  # services.seerr = {
-  #   enable = true;
-  #   port = 5055;
-  # };
-  # services.prowlarr = {
-  #   enable = true;
-  # };
-  # services.radarr = {
-  #   enable = true;
-  #   group = "media";
-  # };
-  # services.sonarr = {
-  #   enable = true;
-  #   group = "media";
-  # };
-  # virtualisation.oci-containers = {
-  #   backend = "podman";
-  #   containers.decypharr = {
-  #     image = "docker.io/cy01/blackhole:latest";
-  #     autoStart = true;
-  #     environment = {
-  #       PUID = "1000"; # lstr-261 UID
-  #       PGID = "990"; # media group GID
-  #       UMASK = "002";
-  #       TZ = "Europe/Berlin";
-  #     };
-  #     ports = [ "127.0.0.1:8282:8282" ];
-  #     volumes = [
-  #       "/var/lib/decypharr:/app"
-  #       "/mnt/decypharr:/mnt/decypharr:rshared"
-  #       "/srv/data:/srv/data"
-  #     ];
-  #     extraOptions = [
-  #       "--device=/dev/fuse:/dev/fuse:rwm"
-  #       "--cap-add=SYS_ADMIN"
-  #       "--security-opt=apparmor:unconfined"
-  #     ];
-  #   };
-  # };
   services.jupyter = {
     enable = true;
     ip = "127.0.0.1";
@@ -284,16 +180,14 @@ in
     password = "argon2:$argon2id$v=19$m=10240,t=10,p=8$1AuR/S4AiTFBfv2gA2e1EA$H1porwi8wNooRz+UsDpxA8Iknfcov/+F0LGXW0P/hR8";
     kernels.python3 =
       let
-        env = (
-          pkgs.python3.withPackages (
-            pythonPackages: with pythonPackages; [
-              ipykernel
-              numpy
-              scipy
-              pandas
-              matplotlib
-            ]
-          )
+        env = pkgs.python3.withPackages (
+          pythonPackages: with pythonPackages; [
+            ipykernel
+            matplotlib
+            numpy
+            pandas
+            scipy
+          ]
         );
       in
       {
@@ -307,5 +201,71 @@ in
         ];
         language = "python";
       };
+  };
+
+  services.mealie = {
+    enable = true;
+    port = 9000;
+    listenAddress = "127.0.0.1";
+    settings = {
+      BASE_URL = "https://recipes.lstr-261.eu";
+      ALLOW_SIGNUP = "true";
+      DB_ENGINE = "sqlite";
+    };
+  };
+
+  services.microbin = {
+    enable = true;
+    settings = {
+      MICROBIN_BIND = "127.0.0.1";
+      MICROBIN_PORT = 9486;
+    };
+  };
+
+  services.navidrome = {
+    enable = true;
+    settings = {
+      Address = "127.0.0.1";
+      Port = 4533;
+      MusicFolder = "/srv/data/music";
+    };
+  };
+
+  services.papra = {
+    enable = true;
+    environment = {
+      PORT = 1221;
+      HOST = "127.0.0.1";
+      STORAGE_LOCAL_ROOT_PATH = "/srv/data/papra";
+      APP_BASE_URL = "https://docs.lstr-261.eu";
+    };
+  };
+  systemd.services.papra.serviceConfig.ReadWritePaths = [ "/srv/data/papra" ];
+
+  services.stirling-pdf = {
+    enable = true;
+    environment = {
+      INSTALL_BOOK_AND_ADVANCED_HTML_OPS = true;
+      DISABLE_ADDITIONAL_FEATURES = false;
+      SERVER_HOST = "127.0.0.1";
+      SERVER_PORT = 8275;
+    };
+  };
+
+  services.vaultwarden = {
+    enable = true;
+    config = {
+      DOMAIN = "https://vault.lstr-261.eu";
+      ROCKET_ADDRESS = "127.0.0.1";
+      ROCKET_PORT = 8222;
+      SIGNUPS_ALLOWED = true;
+      ROCKET_LOG = "critical";
+    };
+  };
+
+  services.vikunja = {
+    enable = true;
+    frontendScheme = "https";
+    frontendHostname = "tasks.lstr-261.eu";
   };
 }

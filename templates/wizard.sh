@@ -644,12 +644,15 @@ register_host_in_flake() {
     users_nix+="\"$u\" "
   done
 
+  local headless_line=""
+  [[ "$NEW_HOST_DESKTOP_TYPE" == "none" ]] && headless_line=$'\n'"        headless = true;"
+
   local block
   block=$(cat <<EOF
       ${HOST} = {
         users = [ ${users_nix}];
         system = "${NEW_HOST_SYSTEM}";
-        theme = "${NEW_HOST_THEME}";
+        theme = "${NEW_HOST_THEME}";${headless_line}
       };
 EOF
 )
@@ -728,19 +731,7 @@ generate_new_host_files() {
     > "$host_dir/configuration.nix"
 
   # 4. host home.nix
-  local headless_cfg=""
-  if [[ "$NEW_HOST_DESKTOP_TYPE" == "none" ]]; then
-    headless_cfg+="  # Headless server: disable GTK/Qt theming targets"$'\n'
-    headless_cfg+="  cryostylix.targets = {"$'\n'
-    headless_cfg+="    gtk.enable = false;"$'\n'
-    headless_cfg+="    qt.enable = false;"$'\n'
-    headless_cfg+="  };"$'\n'
-    headless_cfg+="  gtk.enable = false;"$'\n'
-    headless_cfg+="  qt.enable = false;"$'\n'$'\n'
-  fi
-
   render_template "$tpl_dir/host-home.nix" \
-    "HEADLESS_CONFIG" "$headless_cfg" \
     "HM_MODULES"      "$(build_hm_modules_snippet)" \
     "HOME_PACKAGES"   "$(format_pkg_list "$NEW_HOST_HM_PKGS")" \
     > "$host_dir/home.nix"

@@ -43,18 +43,12 @@ in
     sierpinskiStatus
   ];
   programs = {
-    atuin.enable = true;
-    zoxide.enable = true;
-    yazi.enable = true;
-    starship.enable = true;
-    lazygit.enable = true;
     antigravity-cli.enable = true;
-
+    atuin.enable = true;
     direnv = {
       enable = true;
       nix-direnv.enable = true;
     };
-
     git = {
       enable = true;
       settings.user = {
@@ -62,6 +56,10 @@ in
         email = "lstr-261@proton.me";
       };
     };
+    lazygit.enable = true;
+    starship.enable = true;
+    yazi.enable = true;
+    zoxide.enable = true;
     fish = {
       enable = true;
       interactiveShellInit = "set fish_greeting";

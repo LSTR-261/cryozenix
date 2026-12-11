@@ -6,6 +6,7 @@
 }:
 lib.mkMerge [
   (lib.mkDefault {
+    # ── Nix & Nixpkgs ────────────────────────────────────────
     nixpkgs.config.allowUnfree = true;
 
     nix = {
@@ -17,34 +18,40 @@ lib.mkMerge [
       };
     };
 
-    boot.kernelPackages = pkgs.linuxPackages_latest;
-    boot.loader.limine.enable = true;
-    # boot.plymouth.enable = true;
+    # ── Boot & Console ───────────────────────────────────────
+    boot = {
+      kernelPackages = pkgs.linuxPackages_latest;
+      loader.limine.enable = true;
+      # plymouth.enable = true;
+    };
+
+    services.bootvine.enable = true;
     services.kmscon = {
       enable = true;
       config.hwaccel = true;
     };
-    services.bootvine.enable = true;
 
+    # ── Networking ───────────────────────────────────────────
     networking = {
       inherit hostName;
       networkmanager.enable = true;
     };
 
-    time.timeZone = "Europe/Berlin";
-    i18n.defaultLocale = "en_US.UTF-8";
-
+    # ── Core Services & Programs ─────────────────────────────
     services.netbird.enable = true;
     services.openssh.enable = true;
     services.udisks2.enable = true;
 
-    programs.nh = {
-      enable = true;
-      flake = ".config/nixos-config";
+    programs = {
+      dconf.enable = true;
+      nh = {
+        enable = true;
+        flake = ".config/nixos-config";
+      };
+      nix-ld.enable = true;
     };
-    programs.nix-ld.enable = true;
-    programs.dconf.enable = true;
 
+    # ── Security & Hardware ──────────────────────────────────
     security = {
       polkit.enable = true;
       sudo.execWheelOnly = true;
@@ -54,6 +61,8 @@ lib.mkMerge [
       enable = true;
       enable32Bit = true;
     };
+
+    system.stateVersion = "26.05";
   })
 
   # Keep list options outside mkDefault so per-host lists merge instead of replacing these
@@ -70,10 +79,12 @@ lib.mkMerge [
     };
 
     environment.systemPackages = with pkgs; [
-      git
+      bat
       curl
       dnsutils
+      git
       pciutils
+      tldr
     ];
   }
 

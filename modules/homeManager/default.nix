@@ -1,13 +1,15 @@
 { lib, ... }:
 lib.mkDefault {
-  # home.sessionVariables = {
-  #   NH_FLAKE = ".config/nixos-config";
-  # };
   cryostylix = {
     enable = true;
-    targets.gtk.enable = true;
-    targets.qt.enable = true;
+    targets = {
+      gtk.enable = true;
+      qt.enable = true;
+    };
   };
+
   gtk.enable = true;
   qt.enable = true;
+
+  home.stateVersion = "26.05";
 }

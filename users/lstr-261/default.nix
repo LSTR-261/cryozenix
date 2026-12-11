@@ -1,4 +1,8 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }:
+{
+  time.timeZone = lib.mkDefault "Europe/Berlin";
+  i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
+
   users.users.lstr-261 = {
     isNormalUser = true;
     description = "Philipp";
