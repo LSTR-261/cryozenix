@@ -8,7 +8,7 @@ let
   # Map subdomain -> upstream target for Caddy wildcard vhost (sorted)
   vhosts = {
     advent = "127.0.0.1:8099";
-    ai = "10.200.4.198:8080";
+    ai = "10.200.4.161:8080";
     audio = "127.0.0.1:8000";
     bin = "127.0.0.1:9486";
     docs = "127.0.0.1:1221";
@@ -19,7 +19,7 @@ let
     jupyter = "127.0.0.1:8888";
     music = "127.0.0.1:4533";
     nzb = "127.0.0.1:8282";
-    ollama = "10.200.4.198:11434";
+    ollama = "10.200.4.161:11434";
     openhab = "10.200.4.25:8443";
     pdf = "127.0.0.1:8275";
     prowlarr = "127.0.0.1:9696";

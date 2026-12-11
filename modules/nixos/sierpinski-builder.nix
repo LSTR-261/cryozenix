@@ -7,7 +7,7 @@
     };
     buildMachines = [
       {
-        hostName = "10.200.4.198";
+        hostName = "10.200.4.161";
         sshUser = "nix-ssh";
         sshKey = "/home/lstr-261/.ssh/id_ed25519";
         protocol = "ssh-ng";

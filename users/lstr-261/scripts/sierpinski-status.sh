@@ -1,4 +1,4 @@
-HOST_IP="10.200.4.198"
+HOST_IP="10.200.4.161"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 MAC_FILE="$STATE_DIR/sierpinski.mac"
 mkdir -p "$STATE_DIR"

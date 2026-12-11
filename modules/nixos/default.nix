@@ -90,10 +90,10 @@ lib.mkMerge [
 
   # Fast LAN resolution & fail-fast SSH timeout for sierpinski (frequently powered off)
   (lib.mkIf (hostName != "sierpinski") {
-    networking.hosts."10.200.4.198" = [ "sierpinski" ];
+    networking.hosts."10.200.4.161" = [ "sierpinski" ];
     programs.ssh.extraConfig = ''
-      Host sierpinski 10.200.4.198
-        HostName 10.200.4.198
+      Host sierpinski 10.200.4.161
+        HostName 10.200.4.161
         ConnectTimeout 2
         ConnectionAttempts 1
         StrictHostKeyChecking accept-new
