@@ -1,13 +1,8 @@
 {
-  deviceDisk ? "nvme0n1",
-  ...
-}:
-{
   disko.devices = {
     disk.main = {
       type = "disk";
-      device =
-        if builtins.substring 0 5 deviceDisk == "/dev/" then deviceDisk else "/dev/${deviceDisk}";
+      device = "/dev/nvme0n1";
       content = {
         type = "gpt";
         partitions = {
