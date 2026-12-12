@@ -15,6 +15,10 @@
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
 
+  users.users.lstr-261.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ2nWSUGbnZ59Y4BbA6DT08Q9vvoFz8n/zmEfzbvKGoM unil@lenminipc"
+  ];
+
   # Automatically enable Wake-on-LAN on all physical wired NICs regardless of PCIe slot naming
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="net", KERNEL=="en*|eth*", RUN+="${pkgs.ethtool}/bin/ethtool -s $name wol g"
