@@ -28,6 +28,7 @@
       # Unload models after 15m idle so T4 drops to P8 idle & allows auto-poweroff
       OLLAMA_KEEP_ALIVE = "15m";
       OLLAMA_FLASH_ATTENTION = "1";
+      OLLAMA_CONTEXT_LENGTH = "32768";
     };
   };
 
