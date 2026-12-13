@@ -39,6 +39,7 @@ let
 in
 {
   home.packages = with pkgs; [
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     lean4
     sierpinskiWake
     sierpinskiStatus

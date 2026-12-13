@@ -24,7 +24,7 @@ Declarative NixOS + Home Manager fleet specification assigned to **Replika Unit 
 ├── flake.nix        # Input lock & host synthesis entry point
 ├── lib/             # Host loader (loadHosts) and out-of-store symlink helpers
 ├── hosts/           # Hardware, Disko partitions, and facility-specific services
-├── modules/         # Shared NixOS (Limine, NetBird, nh, builder) & Home Manager base
+├── modules/         # Shared NixOS (base, desktop, netbird, btrfs) & Home Manager base
 └── users/lstr-261/  # Operator environment (Fish, Helix, Yazi, S-23 control scripts)
 ```
 

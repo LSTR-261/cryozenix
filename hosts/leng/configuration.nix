@@ -44,9 +44,11 @@
       80
       443
       2222 # System OpenSSH (sshd)
+      25565 # Minecraft Java
     ];
     allowedUDPPorts = [
-      9
+      9 # Wake-on-LAN
+      24454 # Minecraft Simple Voice Chat
     ];
   };
 
@@ -103,6 +105,5 @@
     pandoc
     podman-compose
     virt-manager
-    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
