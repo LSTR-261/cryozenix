@@ -86,28 +86,17 @@ in
         api_secret_key {env.PORKBUN_API_SECRET_KEY}
       }
     '';
-    virtualHosts."*.lstr-261.eu".extraConfig = ''
-      # Only git.lstr-261.eu is reachable on leng's NetBird peer IP (Friends);
-      # all other vhosts require arriving via LAN / Home-LAN (10.200.4.124) or localhost.
-      @blocked_on_netbird_peer {
-        not host git.lstr-261.eu
-        not vars {http.request.local.host} 10.200.4.124 127.0.0.1 ::1
-      }
-      handle @blocked_on_netbird_peer {
-        respond "Forbidden" 403
-      }
-
-    ''
-    + lib.concatStringsSep "\n" (lib.mapAttrsToList mkProxyBlock vhosts)
-    + ''
-      @typst host typst.lstr-261.eu
-      handle @typst {
-        reverse_proxy 127.0.0.1:23635 {
-          header_up Host 127.0.0.1:23635
-          header_up Origin http://127.0.0.1:23635
+    virtualHosts."*.lstr-261.eu".extraConfig =
+      lib.concatStringsSep "\n" (lib.mapAttrsToList mkProxyBlock vhosts)
+      + ''
+        @typst host typst.lstr-261.eu
+        handle @typst {
+          reverse_proxy 127.0.0.1:23635 {
+            header_up Host 127.0.0.1:23635
+            header_up Origin http://127.0.0.1:23635
+          }
         }
-      }
-    '';
+      '';
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
 
@@ -141,16 +130,7 @@ in
       HTTP_PORT = 2598;
       DOMAIN = "git.lstr-261.eu";
       ROOT_URL = "https://git.lstr-261.eu/";
-      START_SSH_SERVER = true;
-      SSH_PORT = 22;
-      SSH_LISTEN_PORT = 22;
-      BUILTIN_SSH_SERVER_USER = "forgejo";
     };
-  };
-  systemd.services.forgejo.serviceConfig = {
-    AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
-    CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-    PrivateUsers = lib.mkForce false;
   };
 
   services.glance = {

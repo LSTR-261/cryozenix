@@ -30,24 +30,21 @@
 
   # ── Networking & SSH ───────────────────────────────────────
   services.netbird.useRoutingFeatures = "both";
-  services.openssh = {
-    ports = [ 2222 ];
-    settings.PasswordAuthentication = false;
-  };
+  services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
 
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
-      22 # Forgejo isolated Git-SSH
+      22
       80
       443
-      2222 # System OpenSSH (sshd)
       25565 # Minecraft Java
     ];
     allowedUDPPorts = [
       9 # Wake-on-LAN
+      443 # Caddy HTTP/3 (QUIC)
       24454 # Minecraft Simple Voice Chat
     ];
   };

@@ -78,10 +78,6 @@ lib.mkMerge [
 
   (lib.mkIf (hostName != "leng") {
     networking.hosts."10.200.4.124" = [ "leng" ];
-    programs.ssh.extraConfig = ''
-      Host leng 10.200.4.124 leng.netbird.cloud 100.103.81.138
-        Port 2222
-    '';
   })
 
   # Fast LAN resolution & fail-fast SSH timeout for sierpinski (frequently powered off)
