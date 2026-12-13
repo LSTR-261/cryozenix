@@ -9,7 +9,7 @@ branding:
       <span>•</span>
       <span>EINHEIT: LSTR-261</span>
       <span>•</span>
-      <span>DO NOT WASTE POWER — S-23 AUTO-SHUTDOWN: 30M</span>
+      <span>DO NOT WASTE POWER — S-23 AUTO-HIBERNATE: 30M</span>
     </div>
 
 theme:
@@ -170,6 +170,11 @@ document:
         border-color: hsl(var(--color-primary));
         background: rgba(239, 62, 41, 0.14);
       }
+      .s23-btn.s23-active {
+        border-color: hsl(var(--color-primary));
+        color: hsl(var(--color-primary));
+        background: rgba(239, 62, 41, 0.16);
+      }
       .s23-btn.s23-confirm {
         border-color: #f6a832;
         color: #f6a832;
@@ -194,10 +199,15 @@ document:
         const deck = btn.closest(".s23-deck");
         const msgEl = deck ? deck.querySelector(".s23-msg") : null;
 
-        if ((action === "sleep" || action === "shutdown") && !btn.classList.contains("s23-confirm")) {
+        const confirmLabels = {
+          sleep: "[ CONFIRM SLEEP? ]",
+          hibernate: "[ CONFIRM HIBERNATE? ]",
+          shutdown: "[ CONFIRM OFF? ]"
+        };
+        if (confirmLabels[action] && !btn.classList.contains("s23-confirm")) {
           const orig = btn.textContent;
           btn.classList.add("s23-confirm");
-          btn.textContent = action === "sleep" ? "[ CONFIRM S3? ]" : "[ CONFIRM OFF? ]";
+          btn.textContent = confirmLabels[action];
           setTimeout(function () {
             if (btn.classList.contains("s23-confirm")) {
               btn.classList.remove("s23-confirm");
@@ -314,27 +324,37 @@ pages:
                   <div class="s23-id">
                     {{ if .JSON.Bool "online" }}
                       <span class="s23-tag s23-online">● ONLINE</span>
+                      {{ if .JSON.Bool "hold_awake" }}
+                        <span class="s23-tag s23-booting">🔒 HOLD AWAKE</span>
+                      {{ end }}
                       <span>UPTIME {{ .JSON.String "uptime" }} • {{ .JSON.String "host" }}</span>
                     {{ else if .JSON.Bool "booting" }}
-                      <span class="s23-tag s23-booting">◐ POST / BOOTING</span>
-                      <span>ELAPSED {{ .JSON.String "wake_elapsed" }} (~10M XEON POST)</span>
+                      <span class="s23-tag s23-booting">◐ POST / RESUMING</span>
+                      <span>ELAPSED {{ .JSON.String "wake_elapsed" }} (~2M 45S X12 POST)</span>
                     {{ else if eq (.JSON.String "state") "SUSPENDED" }}
-                      <span class="s23-tag s23-booting">◑ SUSPENDED (S3 RAM)</span>
-                      <span>{{ .JSON.String "host" }} • FAST WAKE READY</span>
+                      <span class="s23-tag s23-booting">◑ SUSPENDED (S2IDLE)</span>
+                      <span>{{ .JSON.String "host" }} • FAST RESUME</span>
+                    {{ else if eq (.JSON.String "state") "HIBERNATED" }}
+                      <span class="s23-tag s23-offline">◈ HIBERNATED (0W • RAM SAVED)</span>
+                      <span>{{ .JSON.String "host" }} • ~2M 40S RESUME</span>
                     {{ else }}
-                      <span class="s23-tag s23-offline">○ STANDBY (0W)</span>
+                      <span class="s23-tag s23-offline">○ POWERED OFF (0W)</span>
                       <span>{{ .JSON.String "host" }} • POWER CONSERVED</span>
                     {{ end }}
                   </div>
                   {{ if .JSON.Bool "online" }}
-                    <span style="opacity:0.7;">IDLE WATCH: {{ .JSON.String "idle_checks" }}/6 (~{{ .JSON.String "idle_rem" }}M)</span>
+                    {{ if .JSON.Bool "hold_awake" }}
+                      <span style="color:#f6a832;">AUTO-HIBERNATE: PAUSED (HOLD)</span>
+                    {{ else }}
+                      <span style="opacity:0.7;">AUTO-HIBERNATE: {{ .JSON.String "idle_checks" }}/6 (~{{ .JSON.String "idle_rem" }}M)</span>
+                    {{ end }}
                   {{ end }}
                 </div>
 
                 {{ if .JSON.Bool "online" }}
                   <div class="s23-grid">
                     <div class="s23-cell">
-                      <div class="s23-label">2× XEON (112T) LOAD</div>
+                      <div class="s23-label">XEON GOLD 5318N (48T) LOAD</div>
                       <div class="s23-val">{{ .JSON.String "load" }}</div>
                     </div>
                     <div class="s23-cell">
@@ -355,24 +375,30 @@ pages:
                 {{ else }}
                   <div class="s23-standby">
                     {{ if .JSON.Bool "booting" }}
-                      Magic packet transmitted. Dual-Xeon server POST + boot typically completes in ~10 minutes.
+                      Magic packet transmitted. Supermicro X12 POST + NVMe resume typically completes in ~2m 45s.
                     {{ else if .JSON.Bool "mac_cached" }}
-                      Facility S-23 is powered down. WoL target cached ({{ .JSON.String "mac" }}). Dispatch <strong>WAKE S-23</strong> prior to CUDA or 56-job Nix builds.
+                      Facility S-23 is at 0W standby ({{ .JSON.String "mac" }}). Dispatch <strong>WAKE</strong> prior to CUDA or 48-thread Nix builds.
                     {{ else }}
-                      Facility S-23 is powered down. Run <code>spw AA:BB:CC:DD:EE:FF</code> once to register NIC MAC on LENG.
+                      Facility S-23 is offline. Run <code>spw AA:BB:CC:DD:EE:FF</code> once to register NIC MAC on LENG.
                     {{ end }}
                   </div>
                 {{ end }}
 
                 <div class="s23-controls">
                   <button type="button" class="s23-btn" data-s23-action="wake" {{ if .JSON.Bool "online" }}disabled{{ end }}>
-                    ▲ WAKE S-23
+                    ▲ WAKE
+                  </button>
+                  <button type="button" class="s23-btn {{ if .JSON.Bool "hold_awake" }}s23-active{{ end }}" data-s23-action="hold" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
+                    {{ if .JSON.Bool "hold_awake" }}🔓 RELEASE HOLD{{ else }}🔒 HOLD AWAKE{{ end }}
+                  </button>
+                  <button type="button" class="s23-btn" data-s23-action="hibernate" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
+                    ◈ HIBERNATE
                   </button>
                   <button type="button" class="s23-btn" data-s23-action="sleep" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
-                    ◑ SLEEP (S3)
+                    ◑ SLEEP
                   </button>
                   <button type="button" class="s23-btn" data-s23-action="shutdown" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
-                    ■ SHUTDOWN (S5)
+                    ■ SHUTDOWN
                   </button>
                   {{ if .JSON.Bool "online" }}
                     <a href="https://ai.lstr-261.eu" target="_blank" class="s23-btn" style="text-decoration:none;">

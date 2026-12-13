@@ -18,17 +18,16 @@
     "nix-ssh"
   ];
 
-  # ── 2. AI / CUDA Stack (Tesla T4 16 GB + 256 GB DDR4 ECC) ──────────────────
+  # ── 2. AI / CUDA Stack (Tesla T4 16 GB + 128 GiB DDR4 ECC) ─────────────────
   services.ollama = {
     enable = true;
     package = pkgs.ollama-cuda;
     host = "0.0.0.0";
     port = 11434;
     environmentVariables = {
-      # Unload models after 15m idle so T4 drops to P8 idle & allows auto-poweroff
+      # Unload models after 15m idle so T4 drops to P8 idle & allows auto-hibernate
       OLLAMA_KEEP_ALIVE = "15m";
       OLLAMA_FLASH_ATTENTION = "1";
-      OLLAMA_CONTEXT_LENGTH = "32768";
     };
   };
 
@@ -42,11 +41,12 @@
     };
   };
 
-  # ── 3. Automatic Idle-Shutdown Failsafe (200W idle protection) ─────────────
-  # Checks every 5m after a 20m boot grace window; powers off after 6 consecutive
-  # idle checks (~30m continuous idle). Hold awake anytime via `sphold <cmd>`.
+  # ── 3. Automatic Idle-Hibernate & Post-Wake Grace Reset ────────────────────
+  # Checks every 5m after a 20m boot/wake grace window; hibernates to NVMe (0W)
+  # after 6 consecutive idle checks (~30m continuous idle). Hold awake via
+  # Glance (`HOLD AWAKE`), `splock`, or `sphold <cmd>`.
   systemd.services.sierpinski-autoshutdown = {
-    description = "Power off sierpinski automatically when continuously idle";
+    description = "Hibernate sierpinski automatically when continuously idle";
     path = [
       pkgs.coreutils
       pkgs.gawk
@@ -58,19 +58,52 @@
     ];
     serviceConfig = {
       Type = "oneshot";
-      RuntimeDirectory = "sierpinski-autoshutdown";
-      RuntimeDirectoryPreserve = "yes";
     };
     script = builtins.readFile ./scripts/autoshutdown.sh;
   };
 
   systemd.timers.sierpinski-autoshutdown = {
-    description = "Periodic idle check for sierpinski auto-poweroff";
+    description = "Periodic idle check for sierpinski auto-hibernate";
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "20min";
       OnUnitActiveSec = "5min";
       AccuracySec = "30s";
     };
+  };
+
+  # Reset the 20m grace clock & idle counter and re-arm X550 WoL on every resume
+  systemd.services.sierpinski-resume-reset = {
+    description = "Reset S-23 idle counter & re-arm WoL after resume from sleep/hibernate";
+    after = [
+      "suspend.target"
+      "hibernate.target"
+      "hybrid-sleep.target"
+      "suspend-then-hibernate.target"
+    ];
+    wantedBy = [
+      "suspend.target"
+      "hibernate.target"
+      "hybrid-sleep.target"
+      "suspend-then-hibernate.target"
+    ];
+    path = [
+      pkgs.coreutils
+      pkgs.ethtool
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      mkdir -p /run/sierpinski-autoshutdown
+      chmod 0775 /run/sierpinski-autoshutdown
+      chgrp wheel /run/sierpinski-autoshutdown || true
+      echo "0" > /run/sierpinski-autoshutdown/idle_count
+      date +%s > /run/sierpinski-autoshutdown/last_wake_ts
+
+      for dev in /sys/class/net/en* /sys/class/net/eth*; do
+        [ -e "$dev" ] || continue
+        nic=$(basename "$dev")
+        ethtool -s "$nic" wol g 2>/dev/null || true
+      done
+    '';
   };
 }

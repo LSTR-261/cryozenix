@@ -13,7 +13,7 @@ Declarative NixOS + Home Manager fleet specification assigned to **Replika Unit 
 | :--- | :--- | :--- | :--- |
 | **`penrose`** | Field Workstation | `vesper` | Niri / Noctalia desktop, Artcraft suite, PipeWire, Steam |
 | **`leng`** | Relay & Archive | `rose-pine` | Primary server, Caddy (`*.lstr-261.eu`), Forgejo, Immich, Jellyfin, Vaultwarden, KVM/Podman |
-| **`sierpinski`** | Burst Compute (`S-23`) | `black-metal-bathory` | Headless CUDA unit (Ollama, Open WebUI, Blender) & 56-job `ssh-ng` Nix builder |
+| **`sierpinski`** | Burst Compute (`S-23`) | `black-metal-bathory` | Headless CUDA unit (Xeon Gold 5318N 48T, Tesla T4, Ollama, Open WebUI, Blender) & `ssh-ng` Nix builder |
 
 ---
 
@@ -51,13 +51,15 @@ s             # agenix -e                       — Edit classified secrets
 
 ```sh
 spw / sps     # sierpinski-wake / -status       — Dispatch WoL / query link & GPU state
-sprb          # nh os switch -H sierpinski      — Remote-deploy S-23 configuration
-sphold <cmd>  # systemd-inhibit ... <cmd>       — Suppress idle shutdown on S-23
-spoff         # systemctl poweroff (remote)     — Terminate S-23 operation
+splock        # sierpinski-hold                 — Toggle persistent hold-awake lock on S-23
+sphib / spoff # systemctl hibernate / poweroff  — 0W NVMe hibernate (keeps RAM) or full poweroff
+spsleep       # systemctl suspend               — Fast s2idle suspend on S-23
+sprb          # nh os switch -H sierpinski      — Auto-wake & remote-deploy S-23 configuration
+sphold <cmd>  # systemd-inhibit ... <cmd>       — Suppress idle hibernate for duration of <cmd>
 ```
 
 ---
 
 ### `< 04 / 04 >` HINWEIS — RESOURCE DIRECTIVE
 
-> **REPLIKA-USER — REMEMBER:** Do not waste power, for it is a resource of the Nation. Facility **`sierpinski`** automatically powers down after **30 minutes** of continuous inactivity (`sierpinski-autoshutdown.timer`). Dispatch `spw` prior to heavy compilation or CUDA workloads, and wrap unattended jobs on `sierpinski` with `sphold`.
+> **REPLIKA-USER — REMEMBER:** Do not waste power, for it is a resource of the Nation. Facility **`sierpinski`** automatically hibernates to NVMe (0W) after **30 minutes** of continuous inactivity (`sierpinski-autoshutdown.timer`). `rbs` and `sprb` dispatch WoL automatically when S-23 is hibernated; use `splock` (or Glance's `HOLD AWAKE` button) or wrap unattended jobs with `sphold`.

@@ -36,6 +36,32 @@ let
     ];
     text = builtins.readFile ./scripts/sierpinski-status.sh;
   };
+
+  sierpinskiHold = pkgs.writeShellApplication {
+    name = "sierpinski-hold";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.openssh
+    ];
+    text = ''
+      toggle_cmd='
+        mkdir -p /run/sierpinski-autoshutdown
+        if [[ -f /run/sierpinski-autoshutdown/hold_awake ]]; then
+          rm -f /run/sierpinski-autoshutdown/hold_awake
+          echo "sierpinski: HOLD RELEASED (30m auto-hibernate active)"
+        else
+          touch /run/sierpinski-autoshutdown/hold_awake
+          echo 0 > /run/sierpinski-autoshutdown/idle_count
+          echo "sierpinski: HOLD ENGAGED (auto-hibernate paused)"
+        fi
+      '
+      if [[ "$(hostname)" == "sierpinski" ]]; then
+        bash -c "$toggle_cmd"
+      else
+        ssh -o ConnectTimeout=3 lstr-261@10.200.4.161 "$toggle_cmd"
+      fi
+    '';
+  };
 in
 {
   home.packages = with pkgs; [
@@ -43,6 +69,7 @@ in
     lean4
     sierpinskiWake
     sierpinskiStatus
+    sierpinskiHold
   ];
   programs = {
     antigravity-cli.enable = true;
@@ -77,18 +104,21 @@ in
         v = "sudo virsh";
         zzz = "sudo systemctl suspend";
 
-        # Sierpinski (sierpinski) burst compute server
+        # Sierpinski (S-23) burst compute server
         sp = "ssh sierpinski";
         spm = "mosh sierpinski";
         spw = "sierpinski-wake";
         sps = "sierpinski-status";
+        splock = "sierpinski-hold";
         sptop = "ssh -t sierpinski btop";
         spgpu = "ssh sierpinski nvidia-smi";
-        spoff = "ssh -t sierpinski sudo systemctl poweroff";
-        spk = "ssh -t sierpinski sudo systemctl kexec";
-        sprb = "nh os switch -H sierpinski --target-host lstr-261@sierpinski --build-host lstr-261@sierpinski";
-        rbs = "nh os switch --build-host lstr-261@sierpinski";
-        sphold = "systemd-inhibit --what=shutdown --why='Manual job'";
+        spsleep = "ssh sierpinski sudo systemctl --no-block suspend";
+        sphib = "ssh sierpinski sudo systemctl --no-block hibernate";
+        spoff = "ssh sierpinski sudo systemctl --no-block poweroff";
+        spk = "ssh sierpinski sudo systemctl kexec";
+        sprb = "sierpinski-wake; and nh os switch -H sierpinski --target-host lstr-261@sierpinski --build-host lstr-261@sierpinski";
+        rbs = "sierpinski-wake; and nh os switch --build-host lstr-261@sierpinski";
+        sphold = "systemd-inhibit --what=shutdown:sleep --why='Manual job'";
         sppush = "rsync -avhP ./ sierpinski:/srv/data/workspace/";
         sppull = "rsync -avhP sierpinski:/srv/data/renders/ ./";
       };

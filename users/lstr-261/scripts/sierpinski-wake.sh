@@ -14,7 +14,7 @@ for arg in "$@"; do
       ;;
     --help|-h)
       echo "Usage: sierpinski-wake [MAC_ADDRESS] [--no-wait]"
-      echo "  Sends Wake-on-LAN to sierpinski ($HOST_IP) and waits for its ~10m boot."
+      echo "  Sends Wake-on-LAN to sierpinski ($HOST_IP) and waits for its ~2m 45s POST + resume/boot."
       echo "  Automatically relays WoL via $RELAY_HOST when outside 10.200.4.0/24."
       echo "  MAC address is cached in $MAC_FILE (auto-learned once reachable on LAN)."
       exit 0
@@ -74,7 +74,7 @@ if ! $WAIT; then
   exit 0
 fi
 
-echo "Waiting for sierpinski ($HOST_IP) ~10m POST + boot (Ctrl-C to background)..."
+echo "Waiting for sierpinski ($HOST_IP) ~2m 45s POST + resume/boot (Ctrl-C to background)..."
 start_ts=$(date +%s)
 while ! nc -z -w 2 "$HOST_IP" 22 2>/dev/null; do
   now_ts=$(date +%s)

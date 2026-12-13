@@ -15,14 +15,14 @@ let
     STATE_DIR = os.path.expanduser("~/.local/state")
     MAC_FILE = os.path.join(STATE_DIR, "sierpinski.mac")
     CACHE_TTL = 20.0
-    WAKE_WINDOW = 900.0  # ~15m window for dual-Xeon POST + boot
+    WAKE_WINDOW = 300.0  # ~5m window for ~2m 45s Supermicro X12 POST + resume/boot
 
     lock = threading.Lock()
     state = {
         "cache_ts": 0.0,
         "cache_data": None,
         "wake_ts": 0.0,
-        "last_mode": "OFFLINE",  # OFFLINE | SUSPENDED
+        "last_mode": "HIBERNATED",  # HIBERNATED | SUSPENDED | OFFLINE
     }
 
     REMOTE_PROBE = r"""
@@ -47,6 +47,11 @@ let
     ic=0
     [ -f /run/sierpinski-autoshutdown/idle_count ] && ic=$(cat /run/sierpinski-autoshutdown/idle_count 2>/dev/null || echo 0)
     printf "IDLE=%s|%d\n" "$ic" "$(( (6 - ic) * 5 ))"
+    if [ -f /run/sierpinski-autoshutdown/hold_awake ]; then
+      echo "HOLD=1"
+    else
+      echo "HOLD=0"
+    fi
     """
 
     def read_mac():
@@ -114,6 +119,7 @@ let
             data = {
                 "online": False,
                 "booting": booting,
+                "hold_awake": False,
                 "state": "BOOTING" if booting else last_mode,
                 "host": HOST_IP,
                 "mac": mac,
@@ -129,6 +135,7 @@ let
         parsed = {
             "online": True,
             "booting": False,
+            "hold_awake": False,
             "state": "ONLINE",
             "host": HOST_IP,
             "mac": mac,
@@ -178,12 +185,14 @@ let
                     elif k == "IDLE":
                         ic, ir = v.split("|", 1)
                         parsed["idle_checks"], parsed["idle_rem"] = ic, ir
+                    elif k == "HOLD":
+                        parsed["hold_awake"] = (v.strip() == "1")
         except Exception:
             pass
 
         with lock:
             state["wake_ts"] = 0.0
-            state["last_mode"] = "OFFLINE"
+            state["last_mode"] = "HIBERNATED"
             state["cache_ts"] = now
             state["cache_data"] = parsed
         return parsed
@@ -225,10 +234,39 @@ let
                 self._json(200, {"ok": True, "message": f"WOL SIGNAL DISPATCHED ({mac})"})
                 return
 
-            if self.path in ("/api/s23/sleep", "/api/s23/shutdown"):
-                is_sleep = self.path.endswith("/sleep")
-                target_cmd = "sudo -n systemctl --no-block suspend" if is_sleep else "sudo -n systemctl --no-block poweroff"
-                label = "SUSPEND (S3)" if is_sleep else "POWEROFF (S5)"
+            if self.path == "/api/s23/hold":
+                toggle_cmd = (
+                    "mkdir -p /run/sierpinski-autoshutdown && "
+                    "if [ -f /run/sierpinski-autoshutdown/hold_awake ]; then "
+                    "  rm -f /run/sierpinski-autoshutdown/hold_awake && echo RELEASED; "
+                    "else "
+                    "  touch /run/sierpinski-autoshutdown/hold_awake && "
+                    "  echo 0 > /run/sierpinski-autoshutdown/idle_count && echo ENGAGED; "
+                    "fi"
+                )
+                try:
+                    res = ssh_cmd(toggle_cmd, timeout=4)
+                    if res.returncode != 0:
+                        err = (res.stderr or res.stdout or "SSH ERROR").strip()
+                        self._json(500, {"ok": False, "message": f"HOLD TOGGLE FAILED: {err}"})
+                        return
+                    outcome = res.stdout.strip().splitlines()[-1] if res.stdout.strip() else "OK"
+                except Exception as exc:
+                    self._json(500, {"ok": False, "message": f"HOLD ERROR: {exc}"})
+                    return
+                with lock:
+                    state["cache_ts"] = 0.0
+                msg = "HOLD AWAKE ENGAGED (AUTO-HIBERNATE PAUSED)" if outcome == "ENGAGED" else "HOLD RELEASED (30M AUTO-HIBERNATE ACTIVE)"
+                self._json(200, {"ok": True, "message": msg})
+                return
+
+            power_actions = {
+                "/api/s23/sleep": ("sudo -n systemctl --no-block suspend", "SUSPEND (S2IDLE)", "SUSPENDED"),
+                "/api/s23/hibernate": ("sudo -n systemctl --no-block hibernate", "HIBERNATE (S4 • 0W)", "HIBERNATED"),
+                "/api/s23/shutdown": ("sudo -n systemctl --no-block poweroff", "POWEROFF (S5 • 0W)", "OFFLINE"),
+            }
+            if self.path in power_actions:
+                target_cmd, label, next_mode = power_actions[self.path]
                 try:
                     res = ssh_cmd(target_cmd, timeout=4)
                     if res.returncode != 0:
@@ -241,7 +279,7 @@ let
 
                 with lock:
                     state["wake_ts"] = 0.0
-                    state["last_mode"] = "SUSPENDED" if is_sleep else "OFFLINE"
+                    state["last_mode"] = next_mode
                     state["cache_ts"] = 0.0
                     state["cache_data"] = None
                 self._json(200, {"ok": True, "message": f"S-23 {label} DIRECTIVE ACCEPTED"})

@@ -10,11 +10,19 @@
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
 
-  # Allow non-interactive remote sleep/poweroff/kexec from leng (Glance S-23 deck) & penrose
+  # Allow non-interactive remote hibernate/sleep/poweroff/kexec from leng (Glance S-23 deck) & penrose
   security.sudo.extraRules = [
     {
       users = [ "lstr-261" ];
       commands = [
+        {
+          command = "/run/current-system/sw/bin/systemctl hibernate";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl --no-block hibernate";
+          options = [ "NOPASSWD" ];
+        }
         {
           command = "/run/current-system/sw/bin/systemctl poweroff";
           options = [ "NOPASSWD" ];
@@ -38,6 +46,19 @@
       ];
     }
   ];
+
+  # Allow wheel users (lstr-261) to hold shutdown/sleep inhibitors (`sphold`) over headless SSH
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if ((action.id == "org.freedesktop.login1.inhibit-block-shutdown" ||
+           action.id == "org.freedesktop.login1.inhibit-block-sleep" ||
+           action.id == "org.freedesktop.login1.inhibit-delay-shutdown" ||
+           action.id == "org.freedesktop.login1.inhibit-delay-sleep") &&
+          subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   users.users.lstr-261.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ2nWSUGbnZ59Y4BbA6DT08Q9vvoFz8n/zmEfzbvKGoM unil@lenminipc"
@@ -63,6 +84,7 @@
 
   # ── Storage & Containers ───────────────────────────────────
   systemd.tmpfiles.rules = [
+    "d /run/sierpinski-autoshutdown 0775 root wheel -"
     "d /srv/data 0755 lstr-261 users -"
     "d /srv/data/models 0755 lstr-261 users -"
     "d /srv/data/renders 0755 lstr-261 users -"
