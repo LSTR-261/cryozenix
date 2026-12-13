@@ -17,7 +17,6 @@ let
     glance = "127.0.0.1:5678";
     immich = "127.0.0.1:2283";
     jupyter = "127.0.0.1:8888";
-    music = "127.0.0.1:4533";
     ollama = "sierpinski:11434";
     openhab = "10.200.4.25:8443";
     pdf = "127.0.0.1:8275";
@@ -38,17 +37,15 @@ in
 
   # ── Users, Groups & Directories ────────────────────────────
   users.groups.media.gid = 990;
-  users.users =
-    lib.genAttrs
-      [
-        "audiobookshelf"
-        "copyparty"
-        "jellyfin"
-        "navidrome"
-      ]
-      (_: {
-        extraGroups = [ "media" ];
-      });
+  users.users = {
+    audiobookshelf.extraGroups = [ "media" ];
+    copyparty.extraGroups = [ "media" ];
+    jellyfin.extraGroups = [
+      "media"
+      "render"
+      "video"
+    ];
+  };
 
   systemd.tmpfiles.rules = [
     "d /srv/data 0755 root root -"
@@ -176,7 +173,29 @@ in
     mediaLocation = "/srv/data/immich";
   };
 
-  services.jellyfin.enable = true;
+  services.jellyfin = {
+    enable = true;
+    # openFirewall = true;
+    forceEncodingConfig = true;
+    hardwareAcceleration = {
+      enable = true;
+      type = "vaapi";
+      device = "/dev/dri/renderD128";
+    };
+    transcoding = {
+      enableHardwareEncoding = true;
+      hardwareDecodingCodecs = {
+        h264 = true;
+        hevc = true;
+        hevc10bit = true;
+        mpeg2 = true;
+        vp9 = true;
+      };
+      hardwareEncodingCodecs = {
+        hevc = true;
+      };
+    };
+  };
 
   services.jupyter = {
     enable = true;
@@ -231,15 +250,6 @@ in
     settings = {
       MICROBIN_BIND = "127.0.0.1";
       MICROBIN_PORT = 9486;
-    };
-  };
-
-  services.navidrome = {
-    enable = true;
-    settings = {
-      Address = "127.0.0.1";
-      Port = 4533;
-      MusicFolder = "/srv/data/music";
     };
   };
 

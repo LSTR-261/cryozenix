@@ -100,7 +100,6 @@
     file-roller
     glfw
     hicolor-icon-theme
-    jellyfin-mpv-shim
     krita
     loupe
     nautilus

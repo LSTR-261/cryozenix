@@ -14,6 +14,8 @@
     eden
     heroic
     musescore
+    jellyfin-mpv-shim
+    feishin
     osu-lazer-bin
     ryubing
     umu-launcher
