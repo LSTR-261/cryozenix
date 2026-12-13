@@ -8,7 +8,8 @@
     ./disko.nix
     ./hardware.nix
     ../../modules/nixos/btrfs.nix
-    # ../../modules/nixos/sierpinski-builder.nix
+    ../../modules/nixos/desktop.nix
+    ../../modules/nixos/netbird.nix
     inputs.artcraft.nixosModules.default
   ];
 
@@ -49,33 +50,13 @@
     };
   };
 
-  # ── Audio & Security ───────────────────────────────────────
-  security.rtkit.enable = true;
-
-  # ── Services ───────────────────────────────────────────────
-  services = {
-    avahi = {
-      enable = true;
-      nssmdns4 = true;
-      openFirewall = true;
+  # ── Display Manager ────────────────────────────────────────
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    settings = {
+      cursor.size = 24;
+      keyboard.layout = "eu";
     };
-    bazarr.enable = true;
-    displayManager.noctalia-greeter = {
-      enable = true;
-      settings = {
-        cursor.size = 24;
-        keyboard.layout = "eu";
-      };
-    };
-    flatpak.enable = true;
-    gvfs.enable = true;
-    pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-    };
-    tumbler.enable = true;
   };
 
   # ── Programs ───────────────────────────────────────────────
@@ -96,10 +77,6 @@
       ];
     };
     gamemode.enable = true;
-    localsend = {
-      enable = true;
-      openFirewall = true;
-    };
     moonlight-qt.enable = true;
     niri.enable = true;
     noctalia.enable = true;

@@ -8,7 +8,7 @@ let
   # Map subdomain -> upstream target for Caddy wildcard vhost (sorted)
   vhosts = {
     advent = "127.0.0.1:8099";
-    ai = "10.200.4.161:8080";
+    ai = "sierpinski:8080";
     audio = "127.0.0.1:8000";
     bin = "127.0.0.1:9486";
     docs = "127.0.0.1:1221";
@@ -18,15 +18,10 @@ let
     immich = "127.0.0.1:2283";
     jupyter = "127.0.0.1:8888";
     music = "127.0.0.1:4533";
-    nzb = "127.0.0.1:8282";
-    ollama = "10.200.4.161:11434";
+    ollama = "sierpinski:11434";
     openhab = "10.200.4.25:8443";
     pdf = "127.0.0.1:8275";
-    prowlarr = "127.0.0.1:9696";
-    radarr = "127.0.0.1:7878";
-    recipes = "127.0.0.1:9080";
-    seerr = "127.0.0.1:5055";
-    sonarr = "127.0.0.1:8989";
+    recipes = "127.0.0.1:9000";
     tv = "127.0.0.1:8096";
     vault = "127.0.0.1:8222";
   };
@@ -69,8 +64,6 @@ in
     "d /srv/data/shared 2775 lstr-261 media -"
     "d /srv/data/tv 2775 lstr-261 media -"
     "d /srv/data/workspace 0755 lstr-261 users -"
-    "d /var/lib/decypharr 0775 lstr-261 media -"
-    "d /mnt/decypharr 0775 lstr-261 media -"
   ];
 
   # ── Secrets ────────────────────────────────────────────────
@@ -96,17 +89,28 @@ in
         api_secret_key {env.PORKBUN_API_SECRET_KEY}
       }
     '';
-    virtualHosts."*.lstr-261.eu".extraConfig =
-      lib.concatStringsSep "\n" (lib.mapAttrsToList mkProxyBlock vhosts)
-      + ''
-        @typst host typst.lstr-261.eu
-        handle @typst {
-          reverse_proxy 127.0.0.1:23635 {
-            header_up Host 127.0.0.1:23635
-            header_up Origin http://127.0.0.1:23635
-          }
+    virtualHosts."*.lstr-261.eu".extraConfig = ''
+      # Only git.lstr-261.eu is reachable on leng's NetBird peer IP (Friends);
+      # all other vhosts require arriving via LAN / Home-LAN (10.200.4.124) or localhost.
+      @blocked_on_netbird_peer {
+        not host git.lstr-261.eu
+        not vars {http.request.local.host} 10.200.4.124 127.0.0.1 ::1
+      }
+      handle @blocked_on_netbird_peer {
+        respond "Forbidden" 403
+      }
+
+    ''
+    + lib.concatStringsSep "\n" (lib.mapAttrsToList mkProxyBlock vhosts)
+    + ''
+      @typst host typst.lstr-261.eu
+      handle @typst {
+        reverse_proxy 127.0.0.1:23635 {
+          header_up Host 127.0.0.1:23635
+          header_up Origin http://127.0.0.1:23635
         }
-      '';
+      }
+    '';
   };
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
 
@@ -140,7 +144,16 @@ in
       HTTP_PORT = 2598;
       DOMAIN = "git.lstr-261.eu";
       ROOT_URL = "https://git.lstr-261.eu/";
+      START_SSH_SERVER = true;
+      SSH_PORT = 22;
+      SSH_LISTEN_PORT = 22;
+      BUILTIN_SSH_SERVER_USER = "forgejo";
     };
+  };
+  systemd.services.forgejo.serviceConfig = {
+    AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
+    CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
+    PrivateUsers = lib.mkForce false;
   };
 
   services.glance = {

@@ -18,17 +18,10 @@ lib.mkMerge [
       };
     };
 
-    # ── Boot & Console ───────────────────────────────────────
+    # ── Boot ─────────────────────────────────────────────────
     boot = {
       kernelPackages = pkgs.linuxPackages_latest;
       loader.limine.enable = true;
-      # plymouth.enable = true;
-    };
-
-    services.bootvine.enable = true;
-    services.kmscon = {
-      enable = true;
-      config.hwaccel = true;
     };
 
     # ── Networking ───────────────────────────────────────────
@@ -38,12 +31,9 @@ lib.mkMerge [
     };
 
     # ── Core Services & Programs ─────────────────────────────
-    services.netbird.enable = true;
     services.openssh.enable = true;
-    services.udisks2.enable = true;
 
     programs = {
-      dconf.enable = true;
       nh = {
         enable = true;
         flake = ".config/nixos-config";
@@ -57,10 +47,7 @@ lib.mkMerge [
       sudo.execWheelOnly = true;
     };
 
-    hardware.graphics = {
-      enable = true;
-      enable32Bit = true;
-    };
+    hardware.graphics.enable = true;
 
     system.stateVersion = "26.05";
   })
@@ -87,6 +74,14 @@ lib.mkMerge [
       tldr
     ];
   }
+
+  (lib.mkIf (hostName != "leng") {
+    networking.hosts."10.200.4.124" = [ "leng" ];
+    programs.ssh.extraConfig = ''
+      Host leng 10.200.4.124 leng.netbird.cloud 100.103.81.138
+        Port 2222
+    '';
+  })
 
   # Fast LAN resolution & fail-fast SSH timeout for sierpinski (frequently powered off)
   (lib.mkIf (hostName != "sierpinski") {

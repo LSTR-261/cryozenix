@@ -45,7 +45,6 @@
   };
 
   # Headless NVIDIA Tesla T4 (16 GB GDDR6, Turing TU104GL) — CUDA + OptiX + NVENC
-  hardware.graphics.enable32Bit = false;
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     modesetting.enable = true;

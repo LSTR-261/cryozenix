@@ -6,11 +6,6 @@
     ./services.nix
   ];
 
-  # ── Headless Server Overrides ──────────────────────────────
-  services.netbird.enable = false;
-  services.kmscon.enable = false; # Avoids BMC AST2500/Matrox 2D VGA hwaccel issues
-  services.udisks2.enable = false;
-
   # ── Networking, SSH & Wake-on-LAN ──────────────────────────
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
@@ -24,7 +19,7 @@
     ACTION=="add", SUBSYSTEM=="net", KERNEL=="en*|eth*", RUN+="${pkgs.ethtool}/bin/ethtool -s $name wol g"
   '';
 
-  # Assumes 10.200.4.198 via router DHCP reservation
+  # Assumes sierpinski via router DHCP reservation
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [

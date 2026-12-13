@@ -8,7 +8,7 @@
     ./disko.nix
     ./hardware.nix
     ./services.nix
-    # ../../modules/nixos/sierpinski-builder.nix
+    ../../modules/nixos/netbird.nix
     inputs.agenix.nixosModules.default
     inputs.copyparty.nixosModules.default
   ];
@@ -29,26 +29,24 @@
   ];
 
   # ── Networking & SSH ───────────────────────────────────────
-  services.openssh.settings.PasswordAuthentication = false;
+  services.netbird.useRoutingFeatures = "both";
+  services.openssh = {
+    ports = [ 2222 ];
+    settings.PasswordAuthentication = false;
+  };
   programs.mosh.enable = true;
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
 
-  boot.kernel.sysctl = {
-    "net.ipv4.ip_forward" = 1;
-    "net.ipv6.conf.all.forwarding" = 1;
-  };
-
   networking.firewall = {
     enable = true;
-    trustedInterfaces = [ "wt0" ];
     allowedTCPPorts = [
-      22
+      22 # Forgejo isolated Git-SSH
       80
       443
+      2222 # System OpenSSH (sshd)
     ];
     allowedUDPPorts = [
       9
-      51820
     ];
   };
 

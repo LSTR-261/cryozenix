@@ -30,6 +30,7 @@
       };
     };
     brave-origin.enable = true;
+    opencode.enable = true;
     prismlauncher.enable = true;
     qutebrowser.enable = true;
     spotify-player.enable = true;

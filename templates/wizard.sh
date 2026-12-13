@@ -704,7 +704,8 @@ generate_new_host_files() {
 
   # 3. configuration.nix
   local extra_imports=""
-  [[ "$NEW_HOST_FS" == "btrfs" ]] && extra_imports="    ../../modules/nixos/btrfs.nix"$'\n'
+  [[ "$NEW_HOST_FS" == "btrfs" ]] && extra_imports+="    ../../modules/nixos/btrfs.nix"$'\n'
+  [[ "$NEW_HOST_DESKTOP_TYPE" != "none" ]] && extra_imports+="    ../../modules/nixos/desktop.nix"$'\n'
 
   local sys_pkgs="$NEW_HOST_SYS_PKGS"
   [[ "$NEW_HOST_DESKTOP" == "niri" ]] && sys_pkgs+=" xwayland-satellite"

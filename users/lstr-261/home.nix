@@ -20,6 +20,7 @@ let
       pkgs.wakeonlan
       pkgs.netcat
       pkgs.libnotify
+      pkgs.openssh
     ];
     text = builtins.readFile ./scripts/sierpinski-wake.sh;
   };
@@ -75,7 +76,7 @@ in
         v = "sudo virsh";
         zzz = "sudo systemctl suspend";
 
-        # Sierpinski (10.200.4.198) burst compute server
+        # Sierpinski (sierpinski) burst compute server
         sp = "ssh sierpinski";
         spm = "mosh sierpinski";
         spw = "sierpinski-wake";
