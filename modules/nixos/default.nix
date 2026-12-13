@@ -39,6 +39,7 @@ lib.mkMerge [
         flake = ".config/nixos-config";
       };
       nix-ld.enable = true;
+      dconf.enable = true;
     };
 
     # ── Security & Hardware ──────────────────────────────────

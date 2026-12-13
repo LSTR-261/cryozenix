@@ -3,7 +3,6 @@ lib.mkDefault {
   hardware.graphics.enable32Bit = true;
 
   programs = {
-    dconf.enable = true;
     localsend = {
       enable = true;
       openFirewall = true;
