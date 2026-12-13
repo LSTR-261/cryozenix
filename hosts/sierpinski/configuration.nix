@@ -10,6 +10,35 @@
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
 
+  # Allow non-interactive remote sleep/poweroff/kexec from leng (Glance S-23 deck) & penrose
+  security.sudo.extraRules = [
+    {
+      users = [ "lstr-261" ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/systemctl poweroff";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl --no-block poweroff";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl suspend";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl --no-block suspend";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl kexec";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
   users.users.lstr-261.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ2nWSUGbnZ59Y4BbA6DT08Q9vvoFz8n/zmEfzbvKGoM unil@lenminipc"
   ];

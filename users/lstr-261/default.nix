@@ -25,6 +25,7 @@
     ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDTlNjuqJk//PWn4XaR6CNBwrS/EnuTVk71Yotiprmvs lstr-261@penrose"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOqbyIryheVWwKe/TZ1TG1d+zp1HGzSHLLnfMnwKcjMR lstr-261@leng"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFZsgO8esokogGeEXrblWH0HtiTTjhobGpeN/2J4+58Z termux-EULR"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILvCzOHE06VyOQWJAfZ2iYAKLzOWAueW2D+oEyPcd+dF nix-on-droid@localhost"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKjKJIO7s9HZcSkjdeyvNIc8gZeopx7Q9ZhGQ55c0+Xb u0_a580@localhost"

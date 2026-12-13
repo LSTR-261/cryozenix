@@ -1,0 +1,525 @@
+server:
+  host: 127.0.0.1
+  port: 5678
+
+branding:
+  custom-footer: |
+    <div class="aeon-footer">
+      <span>AEON // TECHNISCHE LEITSTELLE LENG</span>
+      <span>•</span>
+      <span>EINHEIT: LSTR-261</span>
+      <span>•</span>
+      <span>DO NOT WASTE POWER — S-23 AUTO-SHUTDOWN: 30M</span>
+    </div>
+
+theme:
+  # SIGNALIS // AEON Default Palette (Obsidian CRT & Replika Vermilion)
+  presets:
+    aeon-vermilion:
+      background-color: 0 10 5
+      contrast-multiplier: 1.18
+      primary-color: 9 86 55
+      positive-color: 162 65 48
+      negative-color: 0 84 58
+    king-in-yellow:
+      background-color: 230 15 6
+      contrast-multiplier: 1.16
+      primary-color: 43 90 58
+      positive-color: 162 65 48
+      negative-color: 4 84 58
+    penrose-vesper:
+      background-color: 0 0 6
+      contrast-multiplier: 1.15
+      primary-color: 27 100 78
+      positive-color: 158 55 52
+      negative-color: 0 82 62
+    leng-rose-pine:
+      background-color: 249 22 12
+      contrast-multiplier: 1.12
+      primary-color: 2 55 83
+      positive-color: 189 43 73
+      negative-color: 343 76 68
+
+document:
+  head: |
+    <style>
+      :root {
+        --border-radius: 2px;
+      }
+      /* Subtle CRT scanline & tactical AEON industrial framing */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        background: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 2px,
+          rgba(0, 0, 0, 0.11) 3px
+        );
+      }
+      .widget-header, .header .nav a {
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        font-family: ui-monospace, "Maple Mono NF", "Fira Code", monospace;
+      }
+      .widget-content {
+        border: 1px solid rgba(239, 62, 41, 0.16);
+      }
+      .aeon-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        font-family: ui-monospace, "Maple Mono NF", "Fira Code", monospace;
+        font-size: 1.1rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.65;
+      }
+      /* S-23 Sierpinski Telemetry & Power Control Deck */
+      .s23-deck {
+        font-family: ui-monospace, "Maple Mono NF", "Fira Code", monospace;
+      }
+      .s23-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        flex-wrap: wrap;
+      }
+      .s23-id {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .s23-tag {
+        padding: 2px 7px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        border: 1px solid currentColor;
+      }
+      .s23-online { color: hsl(var(--color-positive)); }
+      .s23-booting { color: #f6a832; }
+      .s23-offline { color: hsl(var(--color-negative)); opacity: 0.85; }
+      .s23-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .s23-cell {
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.025);
+        border-left: 2px solid hsl(var(--color-primary));
+      }
+      .s23-label {
+        font-size: 1.05rem;
+        letter-spacing: 0.1em;
+        opacity: 0.6;
+        text-transform: uppercase;
+      }
+      .s23-val {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .s23-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.08);
+        margin-top: 6px;
+        overflow: hidden;
+      }
+      .s23-bar > div {
+        height: 100%;
+        background: hsl(var(--color-primary));
+      }
+      .s23-standby {
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        background: rgba(239, 62, 41, 0.05);
+        border-left: 2px solid hsl(var(--color-primary));
+        font-size: 1.2rem;
+        opacity: 0.85;
+      }
+      .s23-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .s23-btn {
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.03);
+        color: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 5px 12px;
+        font-family: inherit;
+        font-size: 1.15rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        transition: border-color 0.15s, background 0.15s, color 0.15s;
+      }
+      .s23-btn:hover:not(:disabled) {
+        border-color: hsl(var(--color-primary));
+        background: rgba(239, 62, 41, 0.14);
+      }
+      .s23-btn.s23-confirm {
+        border-color: #f6a832;
+        color: #f6a832;
+        background: rgba(246, 168, 50, 0.14);
+      }
+      .s23-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .s23-msg {
+        font-size: 1.1rem;
+        letter-spacing: 0.06em;
+        color: #f6a832;
+        margin-left: auto;
+      }
+    </style>
+    <script>
+      document.addEventListener("click", async function (ev) {
+        const btn = ev.target.closest("[data-s23-action]");
+        if (!btn || btn.disabled) return;
+        const action = btn.getAttribute("data-s23-action");
+        const deck = btn.closest(".s23-deck");
+        const msgEl = deck ? deck.querySelector(".s23-msg") : null;
+
+        if ((action === "sleep" || action === "shutdown") && !btn.classList.contains("s23-confirm")) {
+          const orig = btn.textContent;
+          btn.classList.add("s23-confirm");
+          btn.textContent = action === "sleep" ? "[ CONFIRM S3? ]" : "[ CONFIRM OFF? ]";
+          setTimeout(function () {
+            if (btn.classList.contains("s23-confirm")) {
+              btn.classList.remove("s23-confirm");
+              btn.textContent = orig;
+            }
+          }, 4000);
+          return;
+        }
+
+        btn.classList.remove("s23-confirm");
+        btn.disabled = true;
+        if (msgEl) msgEl.textContent = "TRANSMITTING DIRECTIVE...";
+
+        try {
+          const res = await fetch("/api/s23/" + action, { method: "POST" });
+          const data = await res.json();
+          if (msgEl) msgEl.textContent = data.message || (res.ok ? "OK" : "ERROR");
+          if (res.ok) {
+            setTimeout(function () { location.reload(); }, 1200);
+          } else {
+            btn.disabled = false;
+          }
+        } catch (err) {
+          if (msgEl) msgEl.textContent = "LINK ERROR: " + err.message;
+          btn.disabled = false;
+        }
+      });
+    </script>
+
+pages:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # PAGE 01 // COMMAND & FACILITY SERVICES (Instant Local Load)
+  # ═══════════════════════════════════════════════════════════════════════════
+  - name: "01 // LENG"
+    slug: leng
+    columns:
+      # ── Left Column: Telemetry & Shield ─────────────────────
+      - size: small
+        widgets:
+          - type: clock
+            hour-format: 24h
+            timezones:
+              - timezone: Europe/Berlin
+                label: "AEON // BERLIN"
+
+          - type: server-stats
+            title: "LENG // RELAY NODE"
+            servers:
+              - type: local
+                name: "LENG (10.200.4.124)"
+                hide-swap: true
+                hide-mountpoints-by-default: true
+                mountpoints:
+                  "/":
+                    name: "SYS (/)"
+                    hide: false
+                  "/srv/data":
+                    name: "ARCHIVE (/srv/data)"
+                    hide: false
+
+          - type: dns-stats
+            title: "ADGUARD // NETZFILTER"
+            service: adguard
+            url: http://10.200.4.7
+            username: ${ADGUARD_USERNAME}
+            password: ${ADGUARD_PASSWORD}
+
+          - type: weather
+            title: "ATMOSPHÄRE // ACHIM"
+            location: Achim, Germany
+            units: metric
+            hour-format: 24h
+
+      # ── Center Column: Search, S-23 Deck & Facility Monitors ─
+      - size: full
+        widgets:
+          - type: search
+            search-engine: duckduckgo
+            autofocus: true
+            placeholder: "QUERY // !nix !pkg !opt !hm !gh !typ !lean"
+            bangs:
+              - title: MyNixOS
+                shortcut: "!nix"
+                url: https://mynixos.com/search?q={QUERY}
+              - title: Nixpkgs
+                shortcut: "!pkg"
+                url: https://search.nixos.org/packages?query={QUERY}
+              - title: NixOS Options
+                shortcut: "!opt"
+                url: https://search.nixos.org/options?query={QUERY}
+              - title: Home Manager
+                shortcut: "!hm"
+                url: https://home-manager-options.extranix.com/?query={QUERY}
+              - title: GitHub
+                shortcut: "!gh"
+                url: https://github.com/search?q={QUERY}
+              - title: Typst Universe
+                shortcut: "!typ"
+                url: https://typst.app/universe/search/?q={QUERY}
+              - title: Loogle (Lean 4)
+                shortcut: "!lean"
+                url: https://loogle.lean-lang.org/?q={QUERY}
+              - title: YouTube
+                shortcut: "!yt"
+                url: https://www.youtube.com/results?search_query={QUERY}
+
+          - type: custom-api
+            title: "S-23 SIERPINSKI // BURST COMPUTE"
+            cache: 15s
+            url: http://127.0.0.1:5679/api/s23/status
+            template: |
+              <div class="s23-deck">
+                <div class="s23-top">
+                  <div class="s23-id">
+                    {{ if .JSON.Bool "online" }}
+                      <span class="s23-tag s23-online">● ONLINE</span>
+                      <span>UPTIME {{ .JSON.String "uptime" }} • {{ .JSON.String "host" }}</span>
+                    {{ else if .JSON.Bool "booting" }}
+                      <span class="s23-tag s23-booting">◐ POST / BOOTING</span>
+                      <span>ELAPSED {{ .JSON.String "wake_elapsed" }} (~10M XEON POST)</span>
+                    {{ else if eq (.JSON.String "state") "SUSPENDED" }}
+                      <span class="s23-tag s23-booting">◑ SUSPENDED (S3 RAM)</span>
+                      <span>{{ .JSON.String "host" }} • FAST WAKE READY</span>
+                    {{ else }}
+                      <span class="s23-tag s23-offline">○ STANDBY (0W)</span>
+                      <span>{{ .JSON.String "host" }} • POWER CONSERVED</span>
+                    {{ end }}
+                  </div>
+                  {{ if .JSON.Bool "online" }}
+                    <span style="opacity:0.7;">IDLE WATCH: {{ .JSON.String "idle_checks" }}/6 (~{{ .JSON.String "idle_rem" }}M)</span>
+                  {{ end }}
+                </div>
+
+                {{ if .JSON.Bool "online" }}
+                  <div class="s23-grid">
+                    <div class="s23-cell">
+                      <div class="s23-label">2× XEON (112T) LOAD</div>
+                      <div class="s23-val">{{ .JSON.String "load" }}</div>
+                    </div>
+                    <div class="s23-cell">
+                      <div class="s23-label">DDR4 ECC RAM ({{ .JSON.Int "mem_pct" }}%)</div>
+                      <div class="s23-val">{{ .JSON.String "mem_text" }}</div>
+                      <div class="s23-bar"><div style="width:{{ .JSON.Int "mem_pct" }}%;"></div></div>
+                    </div>
+                    <div class="s23-cell">
+                      <div class="s23-label">{{ .JSON.String "gpu_name" }} • {{ .JSON.Int "gpu_util" }}%</div>
+                      <div class="s23-val">{{ .JSON.String "gpu_temp" }}°C • {{ .JSON.String "gpu_power" }}W</div>
+                    </div>
+                    <div class="s23-cell">
+                      <div class="s23-label">CUDA VRAM ({{ .JSON.Int "vram_pct" }}%)</div>
+                      <div class="s23-val">{{ .JSON.String "vram_text" }}</div>
+                      <div class="s23-bar"><div style="width:{{ .JSON.Int "vram_pct" }}%;"></div></div>
+                    </div>
+                  </div>
+                {{ else }}
+                  <div class="s23-standby">
+                    {{ if .JSON.Bool "booting" }}
+                      Magic packet transmitted. Dual-Xeon server POST + boot typically completes in ~10 minutes.
+                    {{ else if .JSON.Bool "mac_cached" }}
+                      Facility S-23 is powered down. WoL target cached ({{ .JSON.String "mac" }}). Dispatch <strong>WAKE S-23</strong> prior to CUDA or 56-job Nix builds.
+                    {{ else }}
+                      Facility S-23 is powered down. Run <code>spw AA:BB:CC:DD:EE:FF</code> once to register NIC MAC on LENG.
+                    {{ end }}
+                  </div>
+                {{ end }}
+
+                <div class="s23-controls">
+                  <button type="button" class="s23-btn" data-s23-action="wake" {{ if .JSON.Bool "online" }}disabled{{ end }}>
+                    ▲ WAKE S-23
+                  </button>
+                  <button type="button" class="s23-btn" data-s23-action="sleep" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
+                    ◑ SLEEP (S3)
+                  </button>
+                  <button type="button" class="s23-btn" data-s23-action="shutdown" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
+                    ■ SHUTDOWN (S5)
+                  </button>
+                  {{ if .JSON.Bool "online" }}
+                    <a href="https://ai.lstr-261.eu" target="_blank" class="s23-btn" style="text-decoration:none;">
+                      ↗ OPEN WEBUI
+                    </a>
+                  {{ end }}
+                  <span class="s23-msg"></span>
+                </div>
+              </div>
+
+          - type: monitor
+            title: "ARCHIVE & MEDIA // LENG"
+            cache: 30s
+            sites:
+              - title: Jellyfin
+                url: https://tv.lstr-261.eu
+                icon: di:jellyfin
+              - title: Immich
+                url: https://immich.lstr-261.eu
+                icon: di:immich
+              - title: Audiobookshelf
+                url: https://audio.lstr-261.eu
+                icon: di:audiobookshelf
+              - title: Copyparty
+                url: https://files.lstr-261.eu
+                icon: di:copyparty
+              - title: Mealie
+                url: https://recipes.lstr-261.eu
+                icon: di:mealie
+
+          - type: monitor
+            title: "ENGINEERING & STUDY // LENG"
+            cache: 30s
+            sites:
+              - title: Forgejo
+                url: https://git.lstr-261.eu
+                icon: di:forgejo
+              - title: Papra
+                url: https://docs.lstr-261.eu
+                icon: di:papra
+              - title: JupyterLab
+                url: https://jupyter.lstr-261.eu/lab
+                icon: di:jupyter
+              - title: Stirling-PDF
+                url: https://pdf.lstr-261.eu
+                icon: di:stirling-pdf
+              - title: MicroBin
+                url: https://bin.lstr-261.eu
+                icon: si:pastebin
+              - title: Typst Preview
+                url: https://typst.lstr-261.eu
+                icon: si:typst
+                timeout: 1s
+
+      # ── Right Column: Mesh, Vault & Tactical Scratchpad ─────
+      - size: small
+        widgets:
+          - type: monitor
+            title: "SECURITY & MESH"
+            cache: 30s
+            style: compact
+            sites:
+              - title: Vaultwarden
+                url: https://vault.lstr-261.eu
+                icon: di:vaultwarden
+              - title: S-23 Open WebUI
+                url: https://ai.lstr-261.eu
+                icon: di:open-webui
+                timeout: 2s
+              - title: Dad's OpenHAB
+                url: https://openhab.lstr-261.eu
+                icon: di:openhab
+              - title: AdGuard Home
+                url: http://10.200.4.7
+                icon: di:adguard-home
+              - title: NetBird Cloud
+                url: https://app.netbird.io
+                icon: di:netbird
+
+          - type: calendar
+            first-day-of-week: monday
+
+          - type: to-do
+            title: "DIRECTIVES // LOG"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # PAGE 02 // INTEL, RELEASES & EXTERNAL FEEDS
+  # ═══════════════════════════════════════════════════════════════════════════
+  - name: "02 // INTEL"
+    slug: intel
+    columns:
+      - size: small
+        widgets:
+          - type: releases
+            title: "FLEET // RELEASES"
+            cache: 6h
+            repositories:
+              - YaLTeR/niri
+              - helix-editor/helix
+              - zed-industries/zed
+              - typst/typst
+              - leanprover/lean4
+              - immich-app/immich
+              - jellyfin/jellyfin
+              - forgejo/forgejo
+              - ollama/ollama
+              - netbirdio/netbird
+
+      - size: full
+        widgets:
+          - type: rss
+            title: "NIXOS // DISPATCH"
+            style: detailed-list
+            limit: 6
+            collapse-after: 4
+            feeds:
+              - url: https://nixos.org/blog/announcements-rss.xml
+                title: NixOS Announcements
+              - url: https://planet.nixos.org/atom.xml
+                title: Planet NixOS
+
+          - type: split-column
+            widgets:
+              - type: hacker-news
+                title: "HACKER NEWS"
+                limit: 10
+                collapse-after: 5
+              - type: lobsters
+                title: "LOBSTERS"
+                limit: 10
+                collapse-after: 5
+
+      - size: small
+        widgets:
+          - type: reddit
+            subreddit: NixOS
+            show-thumbnails: true
+            limit: 6
+            collapse-after: 4
+
+          - type: reddit
+            subreddit: selfhosted
+            limit: 6
+            collapse-after: 4
+
+          - type: reddit
+            subreddit: signalis
+            show-thumbnails: true
+            limit: 5
+            collapse-after: 3

@@ -14,7 +14,6 @@ let
     docs = "127.0.0.1:1221";
     files = "127.0.0.1:3923";
     git = "127.0.0.1:2598";
-    glance = "127.0.0.1:5678";
     immich = "127.0.0.1:2283";
     jupyter = "127.0.0.1:8888";
     ollama = "sierpinski:11434";
@@ -33,7 +32,10 @@ let
   '';
 in
 {
-  imports = [ ./advent.nix ];
+  imports = [
+    ./advent.nix
+    ./sierpinski-control.nix
+  ];
 
   # ── Users, Groups & Directories ────────────────────────────
   users.groups.media.gid = 990;
@@ -71,6 +73,9 @@ in
       owner = "copyparty";
       group = "copyparty";
     };
+  }
+  // lib.optionalAttrs (builtins.pathExists ./secrets/glance-env.age) {
+    glance-env.file = ./secrets/glance-env.age;
   };
 
   # ── Reverse Proxy (Caddy) ──────────────────────────────────
@@ -89,6 +94,15 @@ in
     virtualHosts."*.lstr-261.eu".extraConfig =
       lib.concatStringsSep "\n" (lib.mapAttrsToList mkProxyBlock vhosts)
       + ''
+        @glance host glance.lstr-261.eu
+        handle @glance {
+          handle /api/s23/* {
+            reverse_proxy 127.0.0.1:5679
+          }
+          handle {
+            reverse_proxy 127.0.0.1:5678
+          }
+        }
         @typst host typst.lstr-261.eu
         handle @typst {
           reverse_proxy 127.0.0.1:23635 {
@@ -137,12 +151,22 @@ in
     enable = true;
     settings = { };
   };
-  systemd.services.glance.serviceConfig = {
-    ExecStart = [
-      ""
-      "${pkgs.glance}/bin/glance --config /srv/data/workspace/glance.yml"
-    ];
-    BindReadOnlyPaths = [ "/srv/data/workspace/glance.yml" ];
+  systemd.services.glance = {
+    environment = {
+      ADGUARD_USERNAME = "admin";
+      ADGUARD_PASSWORD = "changeme";
+    };
+    serviceConfig = {
+      EnvironmentFile = lib.mkForce "-/run/agenix/glance-env";
+      ProtectHome = lib.mkForce "tmpfs";
+      BindReadOnlyPaths = [
+        "/home/lstr-261/.config/nixos-config/hosts/leng:/etc/glance-host"
+      ];
+      ExecStart = [
+        ""
+        "${pkgs.glance}/bin/glance --config /etc/glance-host/glance.yml"
+      ];
+    };
   };
 
   services.immich = {

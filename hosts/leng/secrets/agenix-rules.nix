@@ -11,4 +11,5 @@ in
 {
   "porkbun-env.age".publicKeys = allKeys;
   "copyparty-pwd.age".publicKeys = allKeys;
+  "glance-env.age".publicKeys = allKeys;
 }
