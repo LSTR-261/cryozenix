@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   inputs,
   ...
 }:
@@ -38,7 +39,7 @@
   boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   # Ignore Fritz!Box DHCP DNS (10.200.4.7) and use local AdGuard Home
-  networking.networkmanager.dns = "none";
+  networking.networkmanager.dns = lib.mkForce "none";
   networking.nameservers = [ "127.0.0.1" ];
 
   networking.firewall = {

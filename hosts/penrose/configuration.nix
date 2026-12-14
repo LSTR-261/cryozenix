@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   inputs,
   ...
 }:
@@ -52,7 +53,7 @@
 
   # ── Networking ───────────────────────────────────────────
   # Use leng's AdGuard Home (10.200.4.124) instead of Fritz!Box DHCP DNS (10.200.4.7)
-  networking.networkmanager.dns = "none";
+  networking.networkmanager.dns = lib.mkForce "none";
   networking.nameservers = [ "10.200.4.124" ];
 
   # ── Display Manager ────────────────────────────────────────

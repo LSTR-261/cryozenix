@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   imports = [
     ./disko.nix
@@ -8,7 +8,7 @@
 
   # ── Networking, SSH & Wake-on-LAN ──────────────────────────
   # Use leng's AdGuard Home (10.200.4.124) instead of Fritz!Box DHCP DNS (10.200.4.7)
-  networking.networkmanager.dns = "none";
+  networking.networkmanager.dns = lib.mkForce "none";
   networking.nameservers = [ "10.200.4.124" ];
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
