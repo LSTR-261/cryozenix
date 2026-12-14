@@ -8,11 +8,8 @@
 
   # ── Networking, SSH & Wake-on-LAN ──────────────────────────
   # Use leng's AdGuard Home (10.200.4.124) instead of Fritz!Box DHCP DNS (10.200.4.7)
-  networking.networkmanager.connectionConfig = {
-    "ipv4.ignore-auto-dns" = true;
-    "ipv4.dns" = "10.200.4.124";
-    "ipv6.ignore-auto-dns" = true;
-  };
+  networking.networkmanager.dns = "none";
+  networking.nameservers = [ "10.200.4.124" ];
   services.openssh.settings.PasswordAuthentication = false;
   programs.mosh.enable = true;
 

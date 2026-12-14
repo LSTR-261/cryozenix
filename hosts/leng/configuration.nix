@@ -38,11 +38,8 @@
   boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   # Ignore Fritz!Box DHCP DNS (10.200.4.7) and use local AdGuard Home
-  networking.networkmanager.connectionConfig = {
-    "ipv4.ignore-auto-dns" = true;
-    "ipv4.dns" = "127.0.0.1";
-    "ipv6.ignore-auto-dns" = true;
-  };
+  networking.networkmanager.dns = "none";
+  networking.nameservers = [ "127.0.0.1" ];
 
   networking.firewall = {
     enable = true;
