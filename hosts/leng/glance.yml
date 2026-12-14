@@ -271,9 +271,7 @@ pages:
           - type: dns-stats
             title: "ADGUARD // NETZFILTER"
             service: adguard
-            url: http://10.200.4.7
-            username: ${ADGUARD_USERNAME}
-            password: ${ADGUARD_PASSWORD}
+            url: http://127.0.0.1:3000
 
           - type: weather
             title: "ATMOSPHÄRE // ACHIM"
@@ -472,7 +470,7 @@ pages:
                 url: https://openhab.lstr-261.eu
                 icon: di:openhab
               - title: AdGuard Home
-                url: http://10.200.4.7
+                url: https://dns.lstr-261.eu
                 icon: di:adguard-home
               - title: NetBird Cloud
                 url: https://app.netbird.io

@@ -11,6 +11,7 @@ let
     ai = "sierpinski:8080";
     audio = "127.0.0.1:8000";
     bin = "127.0.0.1:9486";
+    dns = "127.0.0.1:3000";
     docs = "127.0.0.1:1221";
     files = "127.0.0.1:3923";
     git = "127.0.0.1:2598";
@@ -115,6 +116,60 @@ in
   systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.porkbun-env.path;
 
   # ── Hosted Services (Alphabetical) ─────────────────────────
+  services.adguardhome = {
+    enable = true;
+    host = "127.0.0.1";
+    port = 3000;
+    mutableSettings = false;
+    settings = {
+      dns = {
+        bind_hosts = [
+          "127.0.0.1"
+          "10.200.4.124"
+        ];
+        port = 53;
+        upstream_dns = [
+          "tls://one.one.one.one"
+          "tls://dns.quad9.net"
+          "1.1.1.1"
+          "9.9.9.9"
+        ];
+        bootstrap_dns = [
+          "1.1.1.1"
+          "9.9.9.9"
+        ];
+        ratelimit = 0;
+        cache_size = 4194304;
+        cache_optimistic = true;
+      };
+      filtering = {
+        protection_enabled = true;
+        filtering_enabled = true;
+        rewrites = [
+          {
+            domain = "*.lstr-261.eu";
+            answer = "10.200.4.124";
+            enabled = true;
+          }
+        ];
+      };
+      filters = [
+        {
+          enabled = true;
+          url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
+          name = "AdGuard DNS filter";
+          id = 1;
+        }
+        {
+          enabled = true;
+          url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt";
+          name = "HaGeZi's Pro Blocklist";
+          id = 2;
+        }
+      ];
+    };
+  };
+
   services.audiobookshelf = {
     enable = true;
     host = "127.0.0.1";
@@ -152,12 +207,7 @@ in
     settings = { };
   };
   systemd.services.glance = {
-    environment = {
-      ADGUARD_USERNAME = "admin";
-      ADGUARD_PASSWORD = "changeme";
-    };
     serviceConfig = {
-      EnvironmentFile = lib.mkForce "-/run/agenix/glance-env";
       ProtectHome = lib.mkForce "tmpfs";
       BindReadOnlyPaths = [
         "/home/lstr-261/.config/nixos-config/hosts/leng:/etc/glance-host"

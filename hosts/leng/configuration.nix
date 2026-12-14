@@ -34,16 +34,28 @@
   programs.mosh.enable = true;
   networking.interfaces.enp42s0.wakeOnLan.enable = true;
 
+  # Allow services to bind 10.200.4.124 before DHCP finishes at boot
+  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
+
+  # Ignore Fritz!Box DHCP DNS (10.200.4.7) and use local AdGuard Home
+  networking.networkmanager.connectionConfig = {
+    "ipv4.ignore-auto-dns" = true;
+    "ipv4.dns" = "127.0.0.1";
+    "ipv6.ignore-auto-dns" = true;
+  };
+
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
       22
+      53 # AdGuard Home DNS
       80
       443
       25565 # Minecraft Java
     ];
     allowedUDPPorts = [
       9 # Wake-on-LAN
+      53 # AdGuard Home DNS
       443 # Caddy HTTP/3 (QUIC)
       24454 # Minecraft Simple Voice Chat
     ];
