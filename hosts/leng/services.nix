@@ -12,7 +12,6 @@ let
     audio = "127.0.0.1:8000";
     bin = "127.0.0.1:9486";
     dns = "127.0.0.1:3000";
-    docs = "127.0.0.1:1221";
     files = "127.0.0.1:3923";
     git = "127.0.0.1:2598";
     immich = "127.0.0.1:2283";
@@ -53,13 +52,13 @@ in
   systemd.tmpfiles.rules = [
     "d /srv/data 0755 root root -"
     "d /srv/data/audiobooks 2775 lstr-261 media -"
-    "d /srv/data/documents 0750 lstr-261 users -"
+    "d /srv/data/documents 0751 lstr-261 users -"
+    "d /srv/data/documents/pdf 2770 lstr-261 media -"
     "d /srv/data/downloads 2775 lstr-261 media -"
     "d /srv/data/forgejo-lfs 0750 forgejo forgejo -"
     "d /srv/data/immich 0750 immich immich -"
     "d /srv/data/movies 2775 lstr-261 media -"
     "d /srv/data/music 2775 lstr-261 media -"
-    "d /srv/data/papra 0750 papra papra -"
     "d /srv/data/podcasts 2775 lstr-261 media -"
     "d /srv/data/shared 2775 lstr-261 media -"
     "d /srv/data/tv 2775 lstr-261 media -"
@@ -307,24 +306,45 @@ in
     };
   };
 
-  services.papra = {
-    enable = true;
-    environment = {
-      PORT = 1221;
-      HOST = "127.0.0.1";
-      STORAGE_LOCAL_ROOT_PATH = "/srv/data/papra";
-      APP_BASE_URL = "https://docs.lstr-261.eu";
-    };
-  };
-  systemd.services.papra.serviceConfig.ReadWritePaths = [ "/srv/data/papra" ];
-
   services.stirling-pdf = {
     enable = true;
     environment = {
-      INSTALL_BOOK_AND_ADVANCED_HTML_OPS = true;
-      DISABLE_ADDITIONAL_FEATURES = false;
       SERVER_HOST = "127.0.0.1";
-      SERVER_PORT = 8275;
+      SERVER_PORT = "8275";
+      SECURITY_ENABLELOGIN = "true";
+      STORAGE_ENABLED = "true";
+      STORAGE_PROVIDER = "local";
+      STORAGE_LOCAL_BASEPATH = "/srv/data/documents/pdf";
+      SYSTEM_DEFAULTLOCALE = "en-US";
+      SYSTEM_FILEUPLOADLIMIT = "2GB";
+      TESSDATA_PREFIX = "${
+        pkgs.tesseract.override {
+          enableLanguages = [
+            "eng"
+            "deu"
+          ];
+        }
+      }/share/tessdata";
+    };
+  };
+  systemd.services.stirling-pdf = {
+    path = with pkgs; [
+      (tesseract.override {
+        enableLanguages = [
+          "eng"
+          "deu"
+        ];
+      })
+      ghostscript
+      libreoffice
+      ocrmypdf
+      poppler-utils
+      qpdf
+      unpaper
+    ];
+    serviceConfig = {
+      SupplementaryGroups = [ "media" ];
+      ReadWritePaths = [ "/srv/data/documents/pdf" ];
     };
   };
 

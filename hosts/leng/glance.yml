@@ -434,9 +434,6 @@ pages:
               - title: Forgejo
                 url: https://git.lstr-261.eu
                 icon: di:forgejo
-              - title: Papra
-                url: https://docs.lstr-261.eu
-                icon: di:papra
               - title: JupyterLab
                 url: https://jupyter.lstr-261.eu/lab
                 icon: di:jupyter
