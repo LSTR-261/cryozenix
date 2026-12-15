@@ -10,7 +10,7 @@
   services.xserver.xkb.layout = "{{KB_LAYOUT}}";
   console.useXkbConfig = true;
 
-{{FONT_CONFIG}}{{DESKTOP_CONFIG}}{{NIXOS_MODULES}}  environment.systemPackages = with pkgs; [
+{{BOOT_CONFIG}}{{SWAP_CONFIG}}{{FONT_CONFIG}}{{DESKTOP_CONFIG}}{{NIXOS_MODULES}}  environment.systemPackages = with pkgs; [
 {{SYSTEM_PACKAGES}}  ];
 
   system.stateVersion = "26.05";

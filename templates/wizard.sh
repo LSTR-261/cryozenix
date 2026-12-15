@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────────────────────
-# New Host & User Configuration Wizard (sourced by install.sh)
+# AEON // NEUEINHEIT-ASSISTENT — New Host & User Wizard
+# (sourced by install.sh)
 # ──────────────────────────────────────────────────────────────
 
 IS_NEW_HOST=false
@@ -12,6 +13,9 @@ NEW_HOST_KB_LAYOUT="us"
 NEW_HOST_MONO_PKG=""
 NEW_HOST_MONO_NAME=""
 NEW_HOST_FS="ext4"               # ext4 | btrfs
+NEW_HOST_LUKS=false
+NEW_HOST_LUKS_PASS=""
+NEW_HOST_SWAP_GB=0
 NEW_HOST_DESKTOP_TYPE="none"     # none | de | wm
 NEW_HOST_DESKTOP=""              # gnome | plasma6 | xfce | cosmic | niri | hyprland | sway | i3
 NEW_HOST_WM_SHELL="none"         # noctalia | waybar | polybar | none
@@ -92,11 +96,7 @@ wizard_create_user() {
       warn "User '$uname' already exists in users/."
       continue
     fi
-    local dup=false
-    for existing in "${NEW_USER_NAMES[@]}"; do
-      [[ "$existing" == "$uname" ]] && dup=true && break
-    done
-    if $dup; then
+    if in_array "$uname" "${NEW_USER_NAMES[@]}"; then
       warn "User '$uname' was already added."
       continue
     fi
@@ -128,7 +128,7 @@ wizard_users() {
   local existing_users=()
   if [[ -d "$FLAKE_DIR/users" ]]; then
     for udir in "$FLAKE_DIR/users"/*/; do
-      [[ -f "$udir/default.nix" || -f "$udir/user.nix" ]] || continue
+      [[ -f "$udir/default.nix" ]] || continue
       existing_users+=("$(basename "$udir")")
     done
   fi
@@ -432,6 +432,75 @@ wizard_filesystem() {
     NEW_HOST_FS="ext4"
   fi
   ok "Filesystem: $NEW_HOST_FS"
+
+  # Full-disk encryption (LUKS2)
+  NEW_HOST_LUKS=false
+  NEW_HOST_LUKS_PASS=""
+  if gum confirm --default=false "Enable full-disk encryption (LUKS2)?"; then
+    NEW_HOST_LUKS=true
+    while true; do
+      local pass1 pass2
+      pass1=$(gum input --password \
+        --header "Enter LUKS disk encryption passphrase:" \
+        --placeholder "Passphrase") || die "Aborted."
+      if [[ -z "$pass1" ]]; then
+        warn "Passphrase cannot be empty."
+        continue
+      fi
+      pass2=$(gum input --password \
+        --header "Confirm LUKS passphrase:" \
+        --placeholder "Re-enter passphrase") || die "Aborted."
+      if [[ "$pass1" != "$pass2" ]]; then
+        warn "Passphrases do not match. Try again."
+        continue
+      fi
+      # shellcheck disable=SC2034
+      NEW_HOST_LUKS_PASS="$pass1"
+      break
+    done
+    ok "Encryption: LUKS2 (cryptroot)"
+  else
+    ok "Encryption: none"
+  fi
+
+  # Swapfile
+  NEW_HOST_SWAP_GB=0
+  local swap_choice
+  swap_choice=$(gum choose \
+    --header "Configure a swapfile?" \
+    --cursor.foreground "$C_PRIMARY" \
+    "None" \
+    "4 GiB" \
+    "8 GiB" \
+    "16 GiB" \
+    "32 GiB" \
+    "Custom (GiB)") || die "Aborted."
+
+  case "$swap_choice" in
+    "None")   NEW_HOST_SWAP_GB=0 ;;
+    "4 GiB")  NEW_HOST_SWAP_GB=4 ;;
+    "8 GiB")  NEW_HOST_SWAP_GB=8 ;;
+    "16 GiB") NEW_HOST_SWAP_GB=16 ;;
+    "32 GiB") NEW_HOST_SWAP_GB=32 ;;
+    "Custom"*)
+      while true; do
+        local raw_gb
+        raw_gb=$(gum input \
+          --header "Enter swapfile size in GiB:" \
+          --placeholder "e.g. 12") || die "Aborted."
+        if [[ "$raw_gb" =~ ^[1-9][0-9]*$ ]]; then
+          NEW_HOST_SWAP_GB="$raw_gb"
+          break
+        fi
+        warn "Please enter a positive whole number."
+      done
+      ;;
+  esac
+  if [[ "$NEW_HOST_SWAP_GB" -gt 0 ]]; then
+    ok "Swap: ${NEW_HOST_SWAP_GB} GiB swapfile"
+  else
+    ok "Swap: none"
+  fi
 }
 
 wizard_modules_and_packages() {
@@ -489,8 +558,13 @@ wizard_modules_and_packages() {
 
 run_new_host_wizard() {
   IS_NEW_HOST=true
+  # shellcheck disable=SC2034
   DISKO_MODE="generated"
   DISKO_CURRENT="new ($NEW_HOST_FS)"
+
+  if [[ "$BOOT_MODE" == "BIOS" ]]; then
+    warn "Legacy BIOS boot detected — the new host will configure Limine for BIOS boot."
+  fi
 
   wizard_hostname
   wizard_users
@@ -500,11 +574,51 @@ run_new_host_wizard() {
   wizard_filesystem
   wizard_modules_and_packages
 
+  # shellcheck disable=SC2034
   DISKO_FILE="$FLAKE_DIR/hosts/$HOST/disko.nix"
-  DISKO_CURRENT="new ($NEW_HOST_FS)"
+  # shellcheck disable=SC2034
+  DISKO_CURRENT="new ($NEW_HOST_FS$($NEW_HOST_LUKS && echo " + LUKS2" || true))"
 }
 
 # ── Snippet Builders & File Generation ────────────────────────
+
+build_boot_snippet() {
+  [[ "$BOOT_MODE" == "BIOS" ]] || return 0
+  cat <<EOF
+  boot.loader.limine = {
+    efiSupport = false;
+    biosSupport = true;
+    biosDevice = "${DISK_BY_ID}";
+  };
+
+EOF
+}
+
+build_swap_snippet() {
+  # Btrfs swapfile is declared directly in disko.nix as a /swap subvolume.
+  if [[ "$NEW_HOST_FS" == "ext4" && "$NEW_HOST_SWAP_GB" -gt 0 ]]; then
+    local swap_mb=$((NEW_HOST_SWAP_GB * 1024))
+    cat <<EOF
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = ${swap_mb};
+    }
+  ];
+
+EOF
+  fi
+}
+
+build_btrfs_swap_subvolume() {
+  [[ "$NEW_HOST_FS" == "btrfs" && "$NEW_HOST_SWAP_GB" -gt 0 ]] || return 0
+  local indent="                "
+  $NEW_HOST_LUKS && indent="                  "
+  printf '%s"/swap" = {\n' "$indent"
+  printf '%s  mountpoint = "/.swapvol";\n' "$indent"
+  printf '%s  swap.swapfile.size = "%sG";\n' "$indent" "$NEW_HOST_SWAP_GB"
+  printf '%s};\n' "$indent"
+}
 
 build_desktop_snippet() {
   local out=""
@@ -638,7 +752,7 @@ build_hm_modules_snippet() {
 }
 
 register_host_in_flake() {
-  local flake_file="$FLAKE_DIR/flake.nix"
+  local flake_file="$WORK_DIR/flake.nix"
   local users_nix=""
   for u in "${HOST_USERS[@]}"; do
     users_nix+="\"$u\" "
@@ -673,28 +787,21 @@ EOF
 generate_new_host_files() {
   $IS_NEW_HOST || return 0
 
-  step_header "4b" "Generate New Host & User Files"
-
-  if $DRY_RUN; then
-    gum style --foreground "$C_MUTED" \
-      "  [dry-run] Would generate hosts/$HOST/{configuration.nix,home.nix,disko.nix,hardware-configuration.nix}"
-    for u in "${NEW_USER_NAMES[@]}"; do
-      gum style --foreground "$C_MUTED" \
-        "  [dry-run] Would generate users/$u/{user.nix,home.nix}"
-    done
-    gum style --foreground "$C_MUTED" \
-      "  [dry-run] Would register '$HOST' in flake.nix and git add new files"
-    return 0
-  fi
-
   local tpl_dir="$FLAKE_DIR/templates"
-  local host_dir="$FLAKE_DIR/hosts/$HOST"
+  local host_dir="$WORK_DIR/hosts/$HOST"
   mkdir -p "$host_dir"
 
   # 1. disko.nix
   local disko_tpl="$tpl_dir/disko-${NEW_HOST_FS}.nix"
+  $NEW_HOST_LUKS && disko_tpl="$tpl_dir/disko-${NEW_HOST_FS}-luks.nix"
+
+  local swap_subvol
+  swap_subvol="$(build_btrfs_swap_subvolume)"
+  [[ -n "$swap_subvol" ]] && swap_subvol+=$'\n'
   render_template "$disko_tpl" \
-    "DISK_DEVICE" "$DISK_BY_ID" \
+    "DISK_DEVICE"    "$DISK_BY_ID" \
+    "LUKS_KEY_FILE"  "$LUKS_KEY_FILE" \
+    "SWAP_SUBVOLUME" "$swap_subvol" \
     > "$host_dir/disko.nix"
 
   # 2. hardware-configuration.nix (placeholder; overwritten by nixos-generate-config)
@@ -720,21 +827,41 @@ generate_new_host_files() {
     font_cfg+="  };"$'\n'$'\n'
   fi
 
+  local boot_cfg swap_cfg desktop_cfg nixos_mods_cfg sys_pkgs_fmt
+  boot_cfg="$(build_boot_snippet)"
+  [[ -n "$boot_cfg" ]] && boot_cfg+=$'\n'$'\n'
+  swap_cfg="$(build_swap_snippet)"
+  [[ -n "$swap_cfg" ]] && swap_cfg+=$'\n'$'\n'
+  desktop_cfg="$(build_desktop_snippet)"
+  [[ -n "$desktop_cfg" ]] && desktop_cfg+=$'\n'$'\n'
+  nixos_mods_cfg="$(build_nixos_modules_snippet)"
+  [[ -n "$nixos_mods_cfg" ]] && nixos_mods_cfg+=$'\n'$'\n'
+  sys_pkgs_fmt="$(format_pkg_list "$sys_pkgs")"
+  [[ -n "$sys_pkgs_fmt" ]] && sys_pkgs_fmt+=$'\n'
+
   render_template "$tpl_dir/host-configuration.nix" \
     "EXTRA_IMPORTS"   "$extra_imports" \
     "TIMEZONE"        "$NEW_HOST_TIMEZONE" \
     "LOCALE"          "$NEW_HOST_LOCALE" \
     "KB_LAYOUT"       "$NEW_HOST_KB_LAYOUT" \
+    "BOOT_CONFIG"     "$boot_cfg" \
+    "SWAP_CONFIG"     "$swap_cfg" \
     "FONT_CONFIG"     "$font_cfg" \
-    "DESKTOP_CONFIG"  "$(build_desktop_snippet)" \
-    "NIXOS_MODULES"   "$(build_nixos_modules_snippet)" \
-    "SYSTEM_PACKAGES" "$(format_pkg_list "$sys_pkgs")" \
+    "DESKTOP_CONFIG"  "$desktop_cfg" \
+    "NIXOS_MODULES"   "$nixos_mods_cfg" \
+    "SYSTEM_PACKAGES" "$sys_pkgs_fmt" \
     > "$host_dir/configuration.nix"
 
   # 4. host home.nix
+  local hm_mods_cfg hm_pkgs_fmt
+  hm_mods_cfg="$(build_hm_modules_snippet)"
+  [[ -n "$hm_mods_cfg" ]] && hm_mods_cfg+=$'\n'$'\n'
+  hm_pkgs_fmt="$(format_pkg_list "$NEW_HOST_HM_PKGS")"
+  [[ -n "$hm_pkgs_fmt" ]] && hm_pkgs_fmt+=$'\n'
+
   render_template "$tpl_dir/host-home.nix" \
-    "HM_MODULES"      "$(build_hm_modules_snippet)" \
-    "HOME_PACKAGES"   "$(format_pkg_list "$NEW_HOST_HM_PKGS")" \
+    "HM_MODULES"      "$hm_mods_cfg" \
+    "HOME_PACKAGES"   "$hm_pkgs_fmt" \
     > "$host_dir/home.nix"
 
   ok "Generated hosts/$HOST/{configuration.nix,home.nix,disko.nix,hardware-configuration.nix}"
@@ -744,7 +871,7 @@ generate_new_host_files() {
     local u="${NEW_USER_NAMES[$i]}"
     local sh="${NEW_USER_SHELLS[$i]}"
     local pkgs="${NEW_USER_PKGS[$i]}"
-    local udir="$FLAKE_DIR/users/$u"
+    local udir="$WORK_DIR/users/$u"
     mkdir -p "$udir"
 
     local shell_enable=""
@@ -757,26 +884,30 @@ generate_new_host_files() {
       "USERNAME"     "$u" \
       "USER_SHELL"   "$sh" \
       "SHELL_ENABLE" "$shell_enable" \
-      > "$udir/user.nix"
+      > "$udir/default.nix"
+
+    local user_pkgs_fmt
+    user_pkgs_fmt="$(format_pkg_list "$pkgs")"
+    [[ -n "$user_pkgs_fmt" ]] && user_pkgs_fmt+=$'\n'
 
     render_template "$tpl_dir/user-home.nix" \
       "USER_SHELL"    "$sh" \
-      "USER_PACKAGES" "$(format_pkg_list "$pkgs")" \
+      "USER_PACKAGES" "$user_pkgs_fmt" \
       > "$udir/home.nix"
 
-    ok "Generated users/$u/{user.nix,home.nix}"
+    ok "Generated users/$u/{default.nix,home.nix}"
   done
 
   # 6. Register in flake.nix
   register_host_in_flake
   ok "Registered '$HOST' in flake.nix"
 
-  # 7. Stage/intent-to-add new files so Nix flakes includes them
-  if git -C "$FLAKE_DIR" rev-parse --is-inside-work-tree &>/dev/null; then
-    git -C "$FLAKE_DIR" add -N "hosts/$HOST"
+  # 7. Stage new files in git so Nix flakes sees them reliably
+  if git -C "$WORK_DIR" rev-parse --is-inside-work-tree &>/dev/null; then
+    git -C "$WORK_DIR" add "hosts/$HOST"
     for u in "${NEW_USER_NAMES[@]}"; do
-      git -C "$FLAKE_DIR" add -N "users/$u"
+      git -C "$WORK_DIR" add "users/$u"
     done
-    ok "Marked new files in git (required for Nix flake evaluation)"
+    ok "Staged new files in git (required for Nix flake evaluation)"
   fi
 }

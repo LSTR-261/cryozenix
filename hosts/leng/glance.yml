@@ -3,9 +3,12 @@ server:
   port: 5678
 
 branding:
+  app-name: "AEON // LSTR-261"
   custom-footer: |
     <div class="aeon-footer">
       <span>AEON // TECHNISCHE LEITSTELLE LENG</span>
+      <span>•</span>
+      <span>DOK-NR. NIX-261</span>
       <span>•</span>
       <span>EINHEIT: LSTR-261</span>
       <span>•</span>
@@ -65,8 +68,25 @@ document:
         text-transform: uppercase;
         font-family: ui-monospace, "Maple Mono NF", "Fira Code", monospace;
       }
+      .widget-header {
+        border-left: 2px solid hsl(var(--color-primary));
+        padding-left: 8px;
+      }
+      .header {
+        border-bottom: 1px solid rgba(239, 62, 41, 0.24);
+      }
       .widget-content {
-        border: 1px solid rgba(239, 62, 41, 0.16);
+        border: 1px solid rgba(239, 62, 41, 0.18);
+      }
+      .s23-online {
+        text-shadow: 0 0 8px hsla(var(--color-positive), 0.35);
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(239, 62, 41, 0.35);
       }
       .aeon-footer {
         display: flex;
@@ -323,7 +343,7 @@ pages:
                     {{ if .JSON.Bool "online" }}
                       <span class="s23-tag s23-online">● ONLINE</span>
                       {{ if .JSON.Bool "hold_awake" }}
-                        <span class="s23-tag s23-booting">🔒 HOLD AWAKE</span>
+                        <span class="s23-tag s23-booting">◈ HOLD AWAKE</span>
                       {{ end }}
                       <span>UPTIME {{ .JSON.String "uptime" }} • {{ .JSON.String "host" }}</span>
                     {{ else if .JSON.Bool "booting" }}
@@ -387,7 +407,7 @@ pages:
                     ▲ WAKE
                   </button>
                   <button type="button" class="s23-btn {{ if .JSON.Bool "hold_awake" }}s23-active{{ end }}" data-s23-action="hold" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
-                    {{ if .JSON.Bool "hold_awake" }}🔓 RELEASE HOLD{{ else }}🔒 HOLD AWAKE{{ end }}
+                    {{ if .JSON.Bool "hold_awake" }}◇ RELEASE HOLD{{ else }}◈ HOLD AWAKE{{ end }}
                   </button>
                   <button type="button" class="s23-btn" data-s23-action="hibernate" {{ if not (.JSON.Bool "online") }}disabled{{ end }}>
                     ◈ HIBERNATE
@@ -518,28 +538,31 @@ pages:
           - type: split-column
             widgets:
               - type: hacker-news
-                title: "HACKER NEWS"
+                title: "NETZ // HACKER NEWS"
                 limit: 10
                 collapse-after: 5
               - type: lobsters
-                title: "LOBSTERS"
+                title: "NETZ // LOBSTERS"
                 limit: 10
                 collapse-after: 5
 
       - size: small
         widgets:
           - type: reddit
+            title: "SIGNAL // r/NixOS"
             subreddit: NixOS
             show-thumbnails: true
             limit: 6
             collapse-after: 4
 
           - type: reddit
+            title: "SIGNAL // r/selfhosted"
             subreddit: selfhosted
             limit: 6
             collapse-after: 4
 
           - type: reddit
+            title: "SIGNAL // r/signalis"
             subreddit: signalis
             show-thumbnails: true
             limit: 5

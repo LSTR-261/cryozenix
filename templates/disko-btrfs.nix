@@ -6,11 +6,14 @@
       content = {
         type = "gpt";
         partitions = {
-          ESP = {
+          # BIOS boot partition (used by Limine on legacy BIOS; harmless on UEFI)
+          boot = {
+            size = "1M";
+            type = "EF02";
             priority = 1;
-            name = "ESP";
-            start = "1M";
-            end = "1G";
+          };
+          ESP = {
+            size = "1G";
             type = "EF00";
             content = {
               type = "filesystem";
@@ -53,7 +56,7 @@
                     "noatime"
                   ];
                 };
-              };
+{{SWAP_SUBVOLUME}}              };
             };
           };
         };
