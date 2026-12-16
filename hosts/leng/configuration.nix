@@ -48,9 +48,9 @@
     # Clamp TCP MSS for cellular/464XLAT + NetBird relay overhead when routing 10.200.4.0/24 over wt0
     extraCommands = ''
       iptables -t mangle -C FORWARD -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200 2>/dev/null || \
-        iptables -t mangle -A FORWARD -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200
-      iptables -t mangle -C OUTPUT -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200 2>/dev/null || \
-        iptables -t mangle -A OUTPUT -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200
+      iptables -t mangle -A FORWARD -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200
+      iptables -t mangle -C OUTPUT  -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200 2>/dev/null || \
+      iptables -t mangle -A OUTPUT  -o wt0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1200
     '';
     allowedTCPPorts = [
       22
@@ -117,7 +117,6 @@
 
   environment.systemPackages = with pkgs; [
     btop-rocm
-    pandoc
     podman-compose
     virt-manager
   ];

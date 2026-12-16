@@ -73,9 +73,6 @@ in
       owner = "copyparty";
       group = "copyparty";
     };
-  }
-  // lib.optionalAttrs (builtins.pathExists ./secrets/glance-env.age) {
-    glance-env.file = ./secrets/glance-env.age;
   };
 
   # ── Reverse Proxy (Caddy) ──────────────────────────────────
