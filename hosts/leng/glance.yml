@@ -476,6 +476,9 @@ pages:
             cache: 30s
             style: compact
             sites:
+              - title: Pocket ID
+                url: https://auth.lstr-261.eu
+                icon: di:pocket-id
               - title: Vaultwarden
                 url: https://vault.lstr-261.eu
                 icon: di:vaultwarden
@@ -521,6 +524,7 @@ pages:
               - forgejo/forgejo
               - ollama/ollama
               - netbirdio/netbird
+              - pocket-id/pocket-id
 
       - size: full
         widgets:

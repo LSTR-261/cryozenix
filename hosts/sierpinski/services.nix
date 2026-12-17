@@ -31,12 +31,19 @@
     };
   };
 
+  age.secrets.open-webui-oidc.file = ./secrets/open-webui-oidc.age;
+
   services.open-webui = {
     enable = true;
     host = "0.0.0.0";
     port = 8080;
+    environmentFile = config.age.secrets.open-webui-oidc.path;
     environment = {
+      ENABLE_OAUTH_SIGNUP = "true";
+      OAUTH_MERGE_ACCOUNTS_BY_EMAIL = "true";
+      OAUTH_PROVIDER_NAME = "Pocket ID";
       OLLAMA_API_BASE_URL = "http://127.0.0.1:11434";
+      OPENID_PROVIDER_URL = "https://auth.lstr-261.eu/.well-known/openid-configuration";
       WEBUI_URL = "https://ai.lstr-261.eu";
     };
   };

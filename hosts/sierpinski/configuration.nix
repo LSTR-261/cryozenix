@@ -1,9 +1,15 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 {
   imports = [
     ./disko.nix
     ./hardware.nix
     ./services.nix
+    inputs.agenix.nixosModules.default
   ];
 
   # ── Networking, SSH & Wake-on-LAN ──────────────────────────

@@ -10,16 +10,17 @@ let
     advent = "127.0.0.1:8099";
     ai = "sierpinski:8080";
     audio = "127.0.0.1:8000";
+    auth = "127.0.0.1:1411";
     bin = "127.0.0.1:9486";
     dns = "127.0.0.1:3000";
     files = "127.0.0.1:3923";
     git = "127.0.0.1:2598";
     immich = "127.0.0.1:2283";
-    jupyter = "127.0.0.1:8888";
     ollama = "sierpinski:11434";
     openhab = "10.200.4.25:8080";
     pdf = "127.0.0.1:8275";
     recipes = "127.0.0.1:9000";
+    sso = "127.0.0.1:1412";
     tv = "127.0.0.1:8096";
     vault = "127.0.0.1:8222";
   };
@@ -68,6 +69,14 @@ in
   # ── Secrets ────────────────────────────────────────────────
   age.secrets = {
     porkbun-env.file = ./secrets/porkbun-env.age;
+    pocket-id-key.file = ./secrets/pocket-id-key.age;
+    forgejo-oidc-id.file = ./secrets/forgejo-oidc-id.age;
+    forgejo-oidc-secret.file = ./secrets/forgejo-oidc-secret.age;
+    immich-oidc-id.file = ./secrets/immich-oidc-id.age;
+    immich-oidc-secret.file = ./secrets/immich-oidc-secret.age;
+    mealie-oidc.file = ./secrets/mealie-oidc.age;
+    stirling-pdf-oidc.file = ./secrets/stirling-pdf-oidc.age;
+    tinyauth-oidc.file = ./secrets/tinyauth-oidc.age;
     copyparty-pwd = {
       file = ./secrets/copyparty-pwd.age;
       owner = "copyparty";
@@ -99,6 +108,14 @@ in
           handle {
             reverse_proxy 127.0.0.1:5678
           }
+        }
+        @jupyter host jupyter.lstr-261.eu
+        handle @jupyter {
+          forward_auth 127.0.0.1:1412 {
+            uri /api/auth/caddy
+            copy_headers Remote-User Remote-Name Remote-Email Remote-Groups
+          }
+          reverse_proxy 127.0.0.1:8888
         }
         @typst host typst.lstr-261.eu
         handle @typst {
@@ -190,12 +207,70 @@ in
     package = pkgs.forgejo;
     lfs.enable = true;
     lfs.contentDir = "/srv/data/forgejo-lfs";
-    settings.server = {
-      HTTP_ADDR = "127.0.0.1";
-      HTTP_PORT = 2598;
-      DOMAIN = "git.lstr-261.eu";
-      ROOT_URL = "https://git.lstr-261.eu/";
+    settings = {
+      server = {
+        HTTP_ADDR = "127.0.0.1";
+        HTTP_PORT = 2598;
+        DOMAIN = "git.lstr-261.eu";
+        ROOT_URL = "https://git.lstr-261.eu/";
+      };
+      openid = {
+        ENABLE_OPENID_SIGNIN = false;
+        ENABLE_OPENID_SIGNUP = false;
+      };
+      oauth2_client = {
+        ACCOUNT_LINKING = "auto";
+        ENABLE_AUTO_REGISTRATION = true;
+        OPENID_CONNECT_SCOPES = "email profile";
+        USERNAME = "preferred_username";
+      };
+      service = {
+        ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
+      };
     };
+  };
+  systemd.services.forgejo = {
+    after = [
+      "caddy.service"
+      "pocket-id.service"
+    ];
+    wants = [
+      "caddy.service"
+      "pocket-id.service"
+    ];
+    serviceConfig.LoadCredential = [
+      "OIDC_CLIENT_ID:${config.age.secrets.forgejo-oidc-id.path}"
+      "OIDC_CLIENT_SECRET:${config.age.secrets.forgejo-oidc-secret.path}"
+    ];
+    preStart = lib.mkAfter ''
+      oidc_id="$(<"$CREDENTIALS_DIRECTORY/OIDC_CLIENT_ID")"
+      oidc_secret="$(<"$CREDENTIALS_DIRECTORY/OIDC_CLIENT_SECRET")"
+      if [ -n "$oidc_id" ] && [ "$oidc_id" != "unconfigured" ]; then
+        existing_id="$(forgejo admin auth list --vertical-bars | sed -nE 's/^[[:space:]]*([0-9]+)[[:space:]]*\|[[:space:]]*PocketID[[:space:]]*\|.*/\1/p' | head -n1)"
+        if [ -n "$existing_id" ]; then
+          forgejo admin auth update-oauth \
+            --id "$existing_id" \
+            --name "PocketID" \
+            --provider "openidConnect" \
+            --key "$oidc_id" \
+            --secret "$oidc_secret" \
+            --auto-discover-url "https://auth.lstr-261.eu/.well-known/openid-configuration" \
+            --scopes "email" \
+            --scopes "profile" \
+            --skip-local-2fa || echo "warning: could not update PocketID OAuth source (will retry next start)"
+        else
+          forgejo admin auth add-oauth \
+            --name "PocketID" \
+            --provider "openidConnect" \
+            --key "$oidc_id" \
+            --secret "$oidc_secret" \
+            --auto-discover-url "https://auth.lstr-261.eu/.well-known/openid-configuration" \
+            --scopes "email" \
+            --scopes "profile" \
+            --skip-local-2fa || echo "warning: could not add PocketID OAuth source (will retry next start)"
+        fi
+      fi
+    '';
   };
 
   services.glance = {
@@ -221,6 +296,19 @@ in
     port = 2283;
     user = "immich";
     mediaLocation = "/srv/data/immich";
+    settings = {
+      server.externalDomain = "https://immich.lstr-261.eu";
+      oauth = {
+        accountManagementUrl = "https://auth.lstr-261.eu/settings/account";
+        autoLaunch = false;
+        autoRegister = false;
+        buttonText = "Login with Pocket ID";
+        clientId._secret = config.age.secrets.immich-oidc-id.path;
+        clientSecret._secret = config.age.secrets.immich-oidc-secret.path;
+        enabled = true;
+        issuerUrl = "https://auth.lstr-261.eu/.well-known/openid-configuration";
+      };
+    };
   };
 
   services.jellyfin = {
@@ -257,8 +345,10 @@ in
     notebookConfig = ''
       c.ServerApp.allow_remote_access = True
       c.ServerApp.allow_origin = 'https://jupyter.lstr-261.eu'
+      c.ServerApp.token = ""
+      c.IdentityProvider.token = ""
     '';
-    password = "argon2:$argon2id$v=19$m=10240,t=10,p=8$1AuR/S4AiTFBfv2gA2e1EA$H1porwi8wNooRz+UsDpxA8Iknfcov/+F0LGXW0P/hR8";
+    password = "";
     kernels.python3 =
       let
         env = pkgs.python3.withPackages (
@@ -288,10 +378,15 @@ in
     enable = true;
     port = 9000;
     listenAddress = "127.0.0.1";
+    credentialsFile = config.age.secrets.mealie-oidc.path;
     settings = {
+      ALLOW_SIGNUP = "false";
       BASE_URL = "https://recipes.lstr-261.eu";
-      ALLOW_SIGNUP = "true";
       DB_ENGINE = "sqlite";
+      OIDC_AUTH_ENABLED = true;
+      OIDC_CONFIGURATION_URL = "https://auth.lstr-261.eu/.well-known/openid-configuration";
+      OIDC_PROVIDER_NAME = "Pocket ID";
+      OIDC_SIGNUP_ENABLED = true;
     };
   };
 
@@ -303,12 +398,32 @@ in
     };
   };
 
+  services.pocket-id = {
+    enable = true;
+    credentials.ENCRYPTION_KEY = config.age.secrets.pocket-id-key.path;
+    settings = {
+      ANALYTICS_DISABLED = true;
+      APP_URL = "https://auth.lstr-261.eu";
+      HOST = "127.0.0.1";
+      PORT = 1411;
+      TRUST_PROXY = true;
+    };
+  };
+
   services.stirling-pdf = {
     enable = true;
+    environmentFiles = [ config.age.secrets.stirling-pdf-oidc.path ];
     environment = {
       SERVER_HOST = "127.0.0.1";
       SERVER_PORT = "8275";
       SECURITY_ENABLELOGIN = "true";
+      SECURITY_OAUTH2_AUTOCREATEUSER = "true";
+      SECURITY_OAUTH2_ENABLED = "true";
+      SECURITY_OAUTH2_ISSUER = "https://auth.lstr-261.eu";
+      SECURITY_OAUTH2_PROVIDER = "pocket-id";
+      SECURITY_OAUTH2_REDIRECTBASEURL = "https://pdf.lstr-261.eu";
+      SECURITY_OAUTH2_SCOPES = "openid, profile, email";
+      SECURITY_OAUTH2_USEASUSERNAME = "preferred_username";
       STORAGE_ENABLED = "true";
       STORAGE_PROVIDER = "local";
       STORAGE_LOCAL_BASEPATH = "/srv/data/documents/pdf";
@@ -342,6 +457,25 @@ in
     serviceConfig = {
       SupplementaryGroups = [ "media" ];
       ReadWritePaths = [ "/srv/data/documents/pdf" ];
+    };
+  };
+
+  services.tinyauth = {
+    enable = true;
+    environmentFile = config.age.secrets.tinyauth-oidc.path;
+    settings = {
+      ANALYTICS_ENABLED = false;
+      APPURL = "https://sso.lstr-261.eu";
+      AUTH_TRUSTEDPROXIES = "127.0.0.1/32,::1/128";
+      OAUTH_AUTOREDIRECT = "pocketid";
+      OAUTH_PROVIDERS_POCKETID_AUTHURL = "https://auth.lstr-261.eu/authorize";
+      OAUTH_PROVIDERS_POCKETID_NAME = "Pocket ID";
+      OAUTH_PROVIDERS_POCKETID_REDIRECTURL = "https://sso.lstr-261.eu/api/oauth/callback/pocketid";
+      OAUTH_PROVIDERS_POCKETID_SCOPES = "openid email profile groups";
+      OAUTH_PROVIDERS_POCKETID_TOKENURL = "https://auth.lstr-261.eu/api/oidc/token";
+      OAUTH_PROVIDERS_POCKETID_USERINFOURL = "https://auth.lstr-261.eu/api/oidc/userinfo";
+      SERVER_ADDRESS = "127.0.0.1";
+      SERVER_PORT = 1412;
     };
   };
 
