@@ -538,18 +538,9 @@ pages:
                 title: NixOS Announcements
               - url: https://planet.nixos.org/atom.xml
                 title: Planet NixOS
-
-          - type: split-column
-            widgets:
-              - type: hacker-news
-                title: "NETZ // HACKER NEWS"
-                limit: 10
-                collapse-after: 5
-              - type: lobsters
-                title: "NETZ // LOBSTERS"
-                limit: 10
-                collapse-after: 5
-
+              - url: https://api.torbox.app/v1/api/notifications/rss?token=866e7f3a-ad53-4604-a146-4b2eb460ff96
+                title: TorBox
+                
       - size: small
         widgets:
           - type: reddit
